@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI 비서실 · 피클 × 뮤즈</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -18,34 +18,44 @@
       --accent: #818cf8;
       --warn: #fbbf24;
     }
-    * { box-sizing: border-box; }
-    body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     header {
-      background: var(--panel);
+      background: rgba(19, 24, 35, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 700;
       font-size: 16px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .badge {
       font-size: 11px;
@@ -54,6 +64,20 @@
       background: rgba(129, 140, 248, 0.16);
       color: #c7d2fe;
       border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+    #user-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    #user-email {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
     }
     main {
       width: 100%;
@@ -66,18 +90,34 @@
       gap: 14px;
     }
     .login-box {
-      margin: 60px auto;
+      margin: 40px auto;
       max-width: 420px;
       width: 100%;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 28px 24px;
+      padding: 28px 22px;
       text-align: center;
     }
     .login-box h2 { margin: 0 0 8px; font-size: 20px; }
-    .login-box p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-    #gsi-btn { display: flex; justify-content: center; }
+    .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .keep-login {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .keep-login input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    #gsi-btn { display: flex; justify-content: center; min-height: 44px; }
     .composer {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -94,27 +134,37 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .turns-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
     select, textarea, button {
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
     }
     select {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 9px 10px;
+      min-height: 40px;
+      max-width: 100%;
     }
     textarea {
       width: 100%;
-      min-height: 72px;
+      min-height: 80px;
       resize: vertical;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       line-height: 1.5;
+      font-size: 16px;
     }
     textarea:focus { outline: none; border-color: var(--accent); }
     .actions {
@@ -125,26 +175,39 @@
     }
     .btn {
       border: 0;
-      border-radius: 9px;
-      padding: 9px 16px;
+      border-radius: 10px;
+      padding: 10px 18px;
+      min-height: 42px;
       font-weight: 600;
       cursor: pointer;
       background: var(--accent);
       color: #fff;
+      white-space: nowrap;
     }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-ghost {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 7px 12px;
+      min-height: 36px;
+      font-size: 13px;
     }
     .feed {
       display: flex;
       flex-direction: column;
       gap: 12px;
       padding-bottom: 40px;
+    }
+    .empty-feed {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 36px 16px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
     }
     .item {
       background: var(--panel);
@@ -154,6 +217,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .item-head {
       display: flex;
@@ -175,6 +240,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .status-pending { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
     .status-done { background: rgba(52, 211, 153, 0.15); color: var(--pickle); }
@@ -182,10 +248,12 @@
       background: var(--card);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 13px;
+      font-size: 14px;
       color: #cbd5e1;
       white-space: pre-wrap;
-      line-height: 1.5;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .reply-text {
       border-left: 3px solid var(--accent);
@@ -193,11 +261,63 @@
       font-size: 14px;
       white-space: pre-wrap;
       line-height: 1.6;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .reply-text.pickle-border { border-left-color: var(--pickle); }
     .reply-text.muse-border { border-left-color: var(--muse); }
     .err { color: #f87171; font-size: 13px; }
     .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 10px 12px;
+      }
+      .brand {
+        font-size: 15px;
+      }
+      #user-email {
+        max-width: 110px;
+        font-size: 11px;
+      }
+      main {
+        padding: 12px;
+        gap: 12px;
+      }
+      .login-box {
+        margin: 20px auto;
+        padding: 24px 16px;
+      }
+      .composer {
+        padding: 12px;
+      }
+      .turns-wrap label {
+        display: none;
+      }
+      select {
+        width: 100%;
+        font-size: 15px;
+      }
+      .actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+      }
+      #send-btn {
+        width: 100%;
+        min-height: 46px;
+        font-size: 15px;
+      }
+      #send-status {
+        text-align: center;
+      }
+      .item {
+        padding: 12px;
+      }
+      .item-head {
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -206,8 +326,8 @@
       <span>🏢 AI 비서실</span>
       <span class="badge">피클 × 뮤즈</span>
     </div>
-    <div id="user-bar" class="hidden" style="display:flex;align-items:center;gap:8px;">
-      <span id="user-email" style="font-size:12px;color:var(--muted);"></span>
+    <div id="user-bar" class="hidden">
+      <span id="user-email"></span>
       <button class="btn btn-ghost" onclick="logout()">로그아웃</button>
     </div>
   </header>
@@ -216,6 +336,10 @@
     <section id="login-view" class="login-box">
       <h2>AI 비서실 로그인</h2>
       <p>허용된 Google 계정으로 로그인하면 피클과 뮤즈의 자동 회의 및 작업 피드를 확인할 수 있습니다.</p>
+      <label class="keep-login">
+        <input type="checkbox" id="keep-login" checked />
+        <span>로그인 상태 유지 (30일)</span>
+      </label>
       <div id="gsi-btn"></div>
       <p id="login-err" class="err" style="margin-top:14px;"></p>
     </section>
@@ -223,8 +347,8 @@
     <section id="app-view" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <div class="composer">
         <div class="composer-top">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <label for="turns" style="font-size:13px;color:var(--muted);">회의 턴수</label>
+          <div class="turns-wrap">
+            <label for="turns" style="font-size:13px;color:var(--muted);white-space:nowrap;">회의 턴수</label>
             <select id="turns">
               <option value="1">1턴 (뮤즈에게 단발 요청)</option>
               <option value="2">2턴 (뮤즈 → 피클)</option>
@@ -248,8 +372,15 @@
 
   <script>
     let cfg = null;
-    let sessionToken = localStorage.getItem("ai_office_token") || "";
-    let sessionEmail = localStorage.getItem("ai_office_email") || "";
+    const TOKEN_KEY = "ai_office_token";
+    const EMAIL_KEY = "ai_office_email";
+
+    function getStored(key) {
+      return localStorage.getItem(key) || sessionStorage.getItem(key) || "";
+    }
+
+    let sessionToken = getStored(TOKEN_KEY);
+    let sessionEmail = getStored(EMAIL_KEY);
     let pollTimer = null;
 
     async function init() {
@@ -267,12 +398,14 @@
       if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({
           client_id: cfg.googleClientId,
-          callback: handleGoogleCredential
+          callback: handleGoogleCredential,
+          auto_select: true
         });
         google.accounts.id.renderButton(document.getElementById("gsi-btn"), {
           theme: "filled_black",
           size: "large",
-          text: "signin_with"
+          text: "signin_with",
+          width: 260
         });
       } else {
         setTimeout(waitForGsi, 200);
@@ -295,11 +428,17 @@
         }
         sessionToken = data.token;
         sessionEmail = data.email;
-        localStorage.setItem("ai_office_token", sessionToken);
-        localStorage.setItem("ai_office_email", sessionEmail);
+        const keep = document.getElementById("keep-login").checked;
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(EMAIL_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(EMAIL_KEY);
+        const store = keep ? localStorage : sessionStorage;
+        store.setItem(TOKEN_KEY, sessionToken);
+        store.setItem(EMAIL_KEY, sessionEmail);
         showApp();
       } catch (e) {
-        errEl.textContent = "릴레이 서버 연결 실패: " + e.message;
+        errEl.textContent = "릴레이 서버 연결 실패 (무료 서버 깨어나는 중일 수 있어요): " + e.message;
       }
     }
 
@@ -314,8 +453,10 @@
     }
 
     function logout() {
-      localStorage.removeItem("ai_office_token");
-      localStorage.removeItem("ai_office_email");
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(EMAIL_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(EMAIL_KEY);
       sessionToken = "";
       sessionEmail = "";
       if (pollTimer) clearInterval(pollTimer);
@@ -365,6 +506,11 @@
         const feedEl = document.getElementById("feed");
         const unackedIds = [];
 
+        if (items.length === 0) {
+          feedEl.innerHTML = `<div class="empty-feed">아직 진행 중인 회의가 없어요. 위에서 회의 주제를 입력해 시작해 보세요!</div>`;
+          return;
+        }
+
         feedEl.innerHTML = items.map(it => {
           const isPickle = it.source === "pickle";
           const speaker = isPickle ? "🥒 피클" : "✨ 뮤즈";
@@ -373,7 +519,12 @@
           const turnInfo = it.meeting_id ? ` · 회의 ${it.turn_index}/${it.max_turns}턴` : "";
           const statusLabel = it.status === "done" ? "완료" : "응답 대기 중";
           const statusClass = it.status === "done" ? "status-done" : "status-pending";
-          const timeStr = new Date(it.created_at).toLocaleString("ko-KR");
+          const timeStr = new Date(it.created_at).toLocaleString("ko-KR", {
+            month: "numeric",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
           if (it.status === "done" && !it.acked) {
             unackedIds.push(it.id);
           }
