@@ -267,6 +267,84 @@
     .reply-text.pickle-border { border-left-color: var(--pickle); }
     .reply-text.muse-border { border-left-color: var(--muse); }
     .err { color: #f87171; font-size: 13px; }
+
+    .pickle-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pickle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .pickle-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pickle-state {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pickle-state.on { color: var(--pickle); }
+    .pickle-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .switch {
+      flex: 0 0 auto;
+      width: 62px;
+      height: 44px;
+      min-height: 44px;
+      padding: 6px 4px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .switch .track {
+      position: relative;
+      display: block;
+      width: 54px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .switch .knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #8b98b0;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .switch[aria-checked="true"] .track {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: rgba(52, 211, 153, 0.65);
+    }
+    .switch[aria-checked="true"] .knob {
+      transform: translateX(24px);
+      background: var(--pickle);
+    }
+    .switch:focus-visible .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .switch:disabled { cursor: wait; opacity: 0.6; }
     .hidden { display: none !important; }
 
     @media (max-width: 640px) {
@@ -275,6 +353,12 @@
       }
       .brand {
         font-size: 15px;
+      }
+      .pickle-bar {
+        padding: 6px 6px 6px 12px;
+      }
+      .switch {
+        width: 64px;
       }
       #user-email {
         max-width: 110px;
@@ -345,6 +429,24 @@
     </section>
 
     <section id="app-view" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="pickle-bar">
+        <div class="pickle-info">
+          <span class="pickle-title">🥒 피클 참여</span>
+          <span class="pickle-state" id="pickle-state">OFF · 한도 절약 중</span>
+          <span class="pickle-hint" id="pickle-hint">2·4턴 회의는 뮤즈 답변에서 끝나요</span>
+        </div>
+        <button
+          id="pickle-toggle"
+          class="switch"
+          role="switch"
+          aria-checked="false"
+          aria-label="피클 참여"
+          onclick="togglePickle()"
+        >
+          <span class="track"><span class="knob"></span></span>
+        </button>
+      </div>
+
       <div class="composer">
         <div class="composer-top">
           <div class="turns-wrap">
@@ -382,6 +484,8 @@
     let sessionToken = getStored(TOKEN_KEY);
     let sessionEmail = getStored(EMAIL_KEY);
     let pollTimer = null;
+    let pickleEnabled = false;
+    let pickleBusy = false;
 
     async function init() {
       const res = await fetch("./config.json", { cache: "no-store" });
@@ -447,9 +551,55 @@
       document.getElementById("app-view").classList.remove("hidden");
       document.getElementById("user-bar").classList.remove("hidden");
       document.getElementById("user-email").textContent = sessionEmail;
+      renderPickle();
+      loadPickleSetting();
       loadFeed();
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(loadFeed, 4000);
+    }
+
+    function renderPickle() {
+      const btn = document.getElementById("pickle-toggle");
+      const stateEl = document.getElementById("pickle-state");
+      const hintEl = document.getElementById("pickle-hint");
+      btn.setAttribute("aria-checked", pickleEnabled ? "true" : "false");
+      stateEl.textContent = pickleEnabled ? "ON · 5분 폴링 참여" : "OFF · 한도 절약 중";
+      stateEl.classList.toggle("on", pickleEnabled);
+      hintEl.textContent = pickleEnabled
+        ? "회의 2·4턴에서 피클이 자동으로 답합니다"
+        : "2·4턴 회의는 뮤즈 답변에서 끝나요";
+    }
+
+    async function loadPickleSetting() {
+      try {
+        const data = await apiFetch("/api/settings/pickle");
+        pickleEnabled = !!(data && data.pickle_enabled);
+        renderPickle();
+      } catch (e) {
+        document.getElementById("send-status").textContent = "피클 참여 설정을 불러오지 못했어요: " + e.message;
+      }
+    }
+
+    async function togglePickle() {
+      if (pickleBusy) return;
+      const btn = document.getElementById("pickle-toggle");
+      const next = !pickleEnabled;
+      pickleBusy = true;
+      btn.disabled = true;
+      try {
+        const data = await apiFetch("/api/settings/pickle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pickle_enabled: next })
+        });
+        pickleEnabled = !!(data && data.pickle_enabled);
+      } catch (e) {
+        document.getElementById("send-status").textContent = "피클 참여 변경 실패: " + e.message;
+      } finally {
+        pickleBusy = false;
+        btn.disabled = false;
+        renderPickle();
+      }
     }
 
     function logout() {
