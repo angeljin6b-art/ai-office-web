@@ -1327,6 +1327,7 @@
       });
       $("refresh-btn").addEventListener("click", function () { loadFeed({ force: true }); });
       $("retry-btn").addEventListener("click", function () { loadFeed({ force: true }); });
+      $("pickle-toggle").addEventListener("click", function () { togglePickle(); });
 
       /* ───────── 로그인/세션 ───────── */
       function showLogin() {
