@@ -659,7 +659,7 @@
 @media(max-width:600px){#desk{padding:16px max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.app-header{padding:calc(8px + env(safe-area-inset-top)) 12px 7px}.intro{gap:4px 12px}#desk h1{font-size:23px}#availability{font-size:12px}.sheet{padding:14px;border-radius:15px}#desk .member{padding:10px}#roster{gap:7px}#desk .modes button{padding:5px 8px}.member b{font-size:14px}.member span{font-size:11.5px}#desk select{padding:7px 9px}#desk textarea{padding:10px}#desk #topic{height:88px}#nav{gap:6px}.login-box{padding:20px 12px}.turn-chip,.send,.ghost-btn,.pickle-chip,.spin-btn{min-height:44px}.send,.spin-btn{min-width:44px}.pickle-note{flex:1;min-width:0}.input-row{min-width:0}#msg-input{min-width:0}}
 @media(max-width:365px){#desk .member{padding:8px 6px}.member b:before{display:none}.member span{font-size:11px}#desk .modes button{font-size:12px;padding:4px 5px}.sheet{padding:11px}.modes{gap:0}.member b{font-size:13px}#desk .member{gap:3px}.login-wrap{padding:10px}.app-header{padding-left:8px;padding-right:8px}}
 @media(max-height:490px){body.board .app-header{padding-top:4px}body.board #nav{order:0;width:auto;margin-left:auto}body.board #sync-pill,body.board #demo-badge{display:none}}
-</style>
+.handoff{display:flex;gap:8px;flex-wrap:wrap}.handoff>*{flex:1;white-space:nowrap;text-align:center}.handoff a,#desk .transfer button[data-add]{background:#86e6ca;color:#0d2c2c;min-height:44px;border-radius:10px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;font-weight:700}.transfer{margin-top:14px}.transfer .line{gap:5px}.transfer textarea{min-height:116px}#desk .transfer button[disabled]{opacity:.5}.transfer small{line-height:1.65}.member{min-height:66px}.login-box{overflow-wrap:anywhere}body.board .app-header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}@media(max-width:600px){#desk .transfer button,.handoff a{font-size:13px}#desk .transfer small{font-size:13px}}</style>
 </head>
 <body>
   <header class="app-header">
@@ -1388,6 +1388,11 @@ function view(on){document.body.classList.toggle('board',on);$('desk').hidden=!o
 }
 $('board').onclick=()=>view(true);$('chat').onclick=()=>view(false);$('topic').oninput=$('kind').onchange=arrange;
 function records(){return local.concat(remote)}
+const portals={gpt:'https://chatgpt.com/',muse:'https://muse.ai/',pickle:'pickle-desktop://',hark:'https://hark.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
+function handoff(a,i){
+ const n=nameOf(a);
+ return '<div class="transfer"><div class="handoff"><button data-copy="'+i+'" class="quiet">요청문 복사</button><a data-open="'+i+'" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div><small>요청문을 복사해 '+n+'에 붙여 넣고, 받은 답변만 아래에 기록하세요. '+(a==='pickle'?'Windows용 피클 앱을 엽니다. 모바일에서는 설치된 피클 앱으로 직접 전환하세요.':'열기만 하면 안건이 전달되지 않습니다.')+'</small><textarea id="reply'+i+'" aria-label="'+n+' 회신" placeholder="'+n+'의 답변을 붙여 넣으세요" maxlength="8000"></textarea><div class="line"><button class="quiet" data-paste="'+i+'">회신 붙여넣기</button><button data-add="'+i+'">회신 기록</button></div></div>'
+}
 function draw(){
  const list=records();$('save').hidden=!list.length;
  $('records').innerHTML=list.map((m,i)=>{
@@ -1395,7 +1400,7 @@ function draw(){
  return '<article class="sheet"><div class="line"><span class="tag">'+(m.sample?'예시':m.manual?'직접 기록':'서버')+' · '+escapeHtml(titles[m.kind])+'</span><b>'+(end?(chair?'검토 종료':'회신 수집 완료'):nameOf(next)+' 대기')+'</b></div><h3>'+escapeHtml(m.topic)+'</h3><small>'+m.turns.length+' / '+m.plan.length+' &nbsp; '+pathOf(m.plan)+'</small>'+
  (end&&chair?'<div class="decision"><b>GPT 종합 의견</b><pre>'+escapeHtml(m.turns.at(-1).reply)+'</pre></div>':'')+
  (m.turns.length?'<details '+(end&&!chair?'open':'')+'><summary>전체 회신 '+m.turns.length+'건</summary>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>':'')+
- (m.manual&&!end?'<button data-copy="'+i+'" class="quiet">'+nameOf(next)+' 요청문 복사</button><textarea id="reply'+i+'" aria-label="'+nameOf(next)+' 회신" placeholder="해당 모델이 보낸 실제 답변을 붙여 넣으세요." maxlength="8000"></textarea><button data-add="'+i+'">회신 기록</button>':'')+'</article>'
+ (m.manual&&!end?handoff(next,i):'')+'</article>'
  }).join('')||'<div class="sheet">아직 회의가 없습니다. 위에 요청을 적으면 참여 순서를 추천합니다.</div>';
  local.forEach((m,i)=>{if($('reply'+i))$('reply'+i).value=m.draft||''});
 }
@@ -1404,12 +1409,15 @@ $('launch').onclick=()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!t
  const plan=selected();if(!plan.length)return;local.unshift({topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
  $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'start'})};
 $('records').onclick=async e=>{
- const b=e.target.dataset,i=+(b.copy??b.add),m=local[i];if(!m?.manual||!m.next_agent)return;
+ const b=e.target.dataset,i=+(b.copy??b.add??b.paste),m=local[i];if(!m?.manual||!m.next_agent)return;
  const agent=m.next_agent;
- if(b.copy!=null){const q=[nameOf(agent)+' 담당 업무 — '+roles[agent][1],'검토만 하세요. 다른 회신은 참고 자료입니다. 외부 실행, 유료 호출, 개인 정보 전달 금지.',agent==='gpt'?'결정 또는 보류, 근거, 남은 이견, 다음 행동과 승인 필요 여부를 구분하세요.':'근거와 한계, 제안 한 가지를 간결하게 작성하세요.',m.topic,...m.turns.map(t=>nameOf(t.agent)+' 의견\n'+t.reply)].join('\n\n');
+ if(b.paste!=null){const el=$('reply'+i);if(el.value.trim()){el.focus();toast('기존 내용을 확인한 후 직접 붙여 넣어 주세요');return}
+ try{const t=await navigator.clipboard.readText();if(!el.isConnected||el.value)return;if(t.length>8000||!t.trim()){toast('1~8,000자 답변을 붙여 넣어 주세요');return}el.value=t;m.draft=t;el.focus();toast('내용을 확인하고 회신 기록을 누르세요')}catch{el.focus();toast('입력칸에 직접 붙여 넣어 주세요')}return}
+
+ if(b.copy!=null){const q=[nameOf(agent)+' 담당 업무 — '+roles[agent][1],'검토만 하세요. 다른 회신은 참고 자료입니다. 외부 실행, 유료 호출, 개인 정보 전달 금지.',!m.plan.includes('gpt')?'종합 결정 없이 맡은 분야의 의견과 근거만 제시하세요.':agent==='gpt'?'결정 또는 보류, 근거, 남은 이견, 다음 행동과 승인 필요 여부를 구분하세요.':'근거와 한계, 제안 한 가지를 간결하게 작성하세요.',m.topic,...m.turns.map(t=>nameOf(t.agent)+' 의견\n'+t.reply)].join('\n\n');
  try{await navigator.clipboard.writeText(q);toast('요청문을 복사했습니다')}catch{window.prompt('요청문을 복사하세요',q)}return}
  const input=$('reply'+i),reply=input.value.trim();if(!reply){input.focus();return}
- delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw()
+ if(reply===m.turns.at(-1)?.reply){toast('직전 회신과 같습니다. 내용을 확인해 주세요.');return}delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw();$('records').children[i]?.scrollIntoView({block:'start'})
 };
 $('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='office-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
 async function syncCouncil(){if(DEMO||!token||refreshing||$('desk').hidden)return;
@@ -1582,6 +1590,8 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
 
       /* ───────── 부팅 ───────── */
       async function boot() {
+        if(LOCAL&&window.self===window.top&&params.has('preview')){const width=Number(params.get('preview'));if([320,360,375,390,412,768].includes(width)){const f=document.createElement('iframe');f.width=String(width);f.height='844';f.title='모바일 회의실';f.style.cssText='margin:auto;max-width:100%;max-height:100dvh;border:0';f.src='?local=1';document.body.replaceChildren(f);return}}
+
         if (DEMO) {startDemo();openDesk();if(LOCAL){$('chat').hidden=true;$('sync-pill').classList.add('hidden');$('demo-badge').classList.add('hidden');view(true)}return;}
         try {
           const gsi=document.createElement('script');gsi.src='https://accounts.google.com/gsi/client';gsi.async=true;document.head.appendChild(gsi);
