@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0a0d13" />
   <title>AI 비서실 · 회의와 대화</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
   <style>
     :root {
       --bg: #0a0d13;
@@ -649,12 +649,22 @@
       .msg { max-width: 78%; }
       .timeline { padding: 18px 20px 6px; }
     }
-  [hidden]{display:none!important}body{background:#0d131f}.header-row{max-width:1100px}.brand:before{content:'';background:linear-gradient(135deg,#80edd1 48%,#173a39 49% 55%,#8db8ff 56%);width:22px;height:22px;border-radius:7px}.brand{font-size:17px}#nav{display:flex;gap:4px;margin-left:10px}#nav button,#desk button,#desk select,.preview{cursor:pointer;color:#e1ebfa;border:1px solid #354355;border-radius:10px;background:#202c3f;font:inherit;font-size:14px;padding:10px 14px}#nav button.active,#desk #launch,.preview{color:#0a2b27;background:#88e9cb;border-color:transparent;font-weight:700}.preview{display:inline-block;margin-top:16px;text-decoration:none}body.board #timeline,body.board #composer-bar,body.board #pickle-row{display:none!important}#desk{overflow:auto;flex:1;padding:36px 18px 80px;line-height:1.65;font-size:15px;overflow-wrap:anywhere}.layout{max-width:1050px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}#desk aside{padding-top:76px}#desk h1{font-size:32px;line-height:1.25;margin:4px 0 18px;letter-spacing:-1px}#desk h2{font-size:18px;margin:0}.eyebrow{color:#8ce7cf;letter-spacing:2px;font-size:12px}.sheet{background:#151f2e;border:1px solid #2b394d;border-radius:18px;padding:22px;margin:14px 0 22px}#desk textarea{font:inherit;color:white;background:#0e1521;width:100%;border:1px solid #37465c;border-radius:12px;display:block;padding:14px;margin:10px 0 16px;resize:vertical;min-height:85px}#desk textarea::placeholder{color:#99aac0}.line,.person{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}.line+.line{margin-top:16px}#desk small,.guide,#desk .quiet{display:block;color:#afbed1;font-size:13px}#desk small{margin:10px 0}#desk .quiet{padding:6px 10px;background:none}#route,#desk summary,.tag{color:#95e9d1;font-size:14px}.tag{padding:4px 9px;background:#1b3739;border-radius:8px}.person{padding:13px 0;border-bottom:1px solid #2a3748;justify-content:start}.person i{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;font:700 16px Arial}.person span{margin-left:auto;font-size:13px;color:#b1c1d5}#desk h3{font-size:18px;white-space:pre-wrap;margin:14px 0}#desk pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}#desk summary{cursor:pointer;padding:12px 0}.decision{background:#122f30;border-left:3px solid #89e7cd;padding:14px;border-radius:6px}@media(max-width:740px){.layout{display:block}#desk aside{padding:0}#desk{padding:22px 12px 60px}.sheet{padding:16px}.header-row{flex-wrap:wrap}#nav{order:5;width:100%;margin:0}#nav button{flex:1}.email{display:none}#desk h1{font-size:26px}}</style>
+  [hidden]{display:none!important}body{background:#0d131f}.header-row{max-width:1100px}.brand:before{content:'';background:linear-gradient(135deg,#80edd1 48%,#173a39 49% 55%,#8db8ff 56%);width:22px;height:22px;border-radius:7px}.brand{font-size:17px}#nav{display:flex;gap:4px;margin-left:10px}#nav button,#desk button,#desk select,.preview{cursor:pointer;color:#e1ebfa;border:1px solid #354355;border-radius:10px;background:#202c3f;font:inherit;font-size:14px;padding:10px 14px}#nav button.active,#desk #launch,.preview{color:#0a2b27;background:#88e9cb;border-color:transparent;font-weight:700}.preview{display:inline-block;margin-top:16px;text-decoration:none}body.board #timeline,body.board #composer-bar,body.board #pickle-row{display:none!important}#desk{overflow:auto;flex:1;padding:36px 18px 80px;line-height:1.65;font-size:15px;overflow-wrap:anywhere}.layout{max-width:1050px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}#desk aside{padding-top:76px}#desk h1{font-size:32px;line-height:1.25;margin:4px 0 18px;letter-spacing:-1px}#desk h2{font-size:18px;margin:0}.eyebrow{color:#8ce7cf;letter-spacing:2px;font-size:12px}.sheet{background:#151f2e;border:1px solid #2b394d;border-radius:18px;padding:22px;margin:14px 0 22px}#desk textarea{font:inherit;color:white;background:#0e1521;width:100%;border:1px solid #37465c;border-radius:12px;display:block;padding:14px;margin:10px 0 16px;resize:vertical;min-height:85px}#desk textarea::placeholder{color:#99aac0}.line,.person{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}.line+.line{margin-top:16px}#desk small,.guide,#desk .quiet{display:block;color:#afbed1;font-size:13px}#desk small{margin:10px 0}#desk .quiet{padding:6px 10px;background:none}#route,#desk summary,.tag{color:#95e9d1;font-size:14px}.tag{padding:4px 9px;background:#1b3739;border-radius:8px}.person{padding:13px 0;border-bottom:1px solid #2a3748;justify-content:start}.person i{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;font:700 16px Arial}.person span{margin-left:auto;font-size:13px;color:#b1c1d5}#desk h3{font-size:18px;white-space:pre-wrap;margin:14px 0}#desk pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}#desk summary{cursor:pointer;padding:12px 0}.decision{background:#122f30;border-left:3px solid #89e7cd;padding:14px;border-radius:6px}@media(max-width:740px){.layout{display:block}#desk aside{padding:0}#desk{padding:22px 12px 60px}.sheet{padding:16px}.header-row{flex-wrap:wrap}#nav{order:5;width:100%;margin:0}#nav button{flex:1}.email{display:none}#desk h1{font-size:26px}}
+#desk{padding:28px 22px calc(56px + env(safe-area-inset-bottom));min-height:0;scroll-padding:18px;overscroll-behavior:contain}
+.layout{max-width:1100px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 26px;align-items:start}.layout>*{min-width:0}.intro{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#desk h1{margin:0;font-size:29px}#availability{font-size:13px;color:#b6c8dd}.setup{margin:0}.history{padding-top:6px}.history .sheet{margin:14px 0}.history .guide{padding:4px 18px}.guide[open]{padding-bottom:16px}.guide summary{min-height:46px}
+#desk select,#desk textarea,#msg-input{font-size:16px}#desk textarea{margin:12px 0 15px;min-height:78px;line-height:1.5;scroll-margin:24px}#desk button,#desk select,#nav button,.preview{min-height:44px;touch-action:manipulation}#desk button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #84d9fa;outline-offset:2px}
+#count{color:#8ae7cb;font-size:14px}.modes{display:flex;gap:4px}#desk .modes button{padding:6px 10px;font-size:13px;border:0;background:transparent;color:#b7c6da}#desk .modes button[aria-pressed=true]{background:#1d413e;color:#98f6d8}
+#roster{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}#desk .member{display:grid;grid-template-columns:1fr 36px;align-items:center;text-align:left;gap:2px 6px;padding:11px 13px;background:#111a28;border-color:#2d3a4d;min-width:0}#desk .member[aria-checked=true]{background:#162e32;border-color:#3a736c}.member b{font-size:15px;display:flex;align-items:center;gap:7px}.member b:before{content:'';background:var(--tone);width:8px;height:8px;border-radius:50%}.member span{grid-column:1/-1;font-size:12px;color:#b5c5d9;line-height:1.55}.member i{display:block;width:36px;height:21px;border-radius:20px;background:#526077;position:relative}.member i:after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:white;transition:transform .15s}.member[aria-checked=true] i{background:#71dfbf}.member[aria-checked=true] i:after{transform:translateX(15px);background:#102c29}.path{padding:12px 14px;background:#0e1623;border-radius:10px;margin-bottom:14px}.path b{font-size:12px;color:#b3c3dc}#route{font-size:15px;word-break:keep-all}.actions button{flex:1;font-weight:700}#desk #launch{font-size:16px;min-height:48px}#desk #reason{margin:12px 0 0}#desk .decision{margin-top:12px}#desk article{scroll-margin:14px}#desk article h3{max-height:10em;overflow:auto}#desk summary{min-height:44px}.login-box{margin:auto;min-width:0}.login-wrap{align-items:flex-start}.login-box p{font-size:14px}.login-box .preview{display:block}.login-box a:not(.preview){display:inline-block;padding:12px;font-size:14px}#gsi-btn{max-width:100%;overflow:auto}
+@media(max-width:930px){.layout{display:block;max-width:660px}.intro{margin:0 0 14px}.history{margin:18px 0}.header-row{flex-wrap:wrap}.email{display:none}}
+@media(max-width:600px){#desk{padding:16px max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.app-header{padding:calc(8px + env(safe-area-inset-top)) 12px 7px}.intro{gap:4px 12px}#desk h1{font-size:23px}#availability{font-size:12px}.sheet{padding:14px;border-radius:15px}#desk .member{padding:10px}#roster{gap:7px}#desk .modes button{padding:5px 8px}.member b{font-size:14px}.member span{font-size:11.5px}#desk select{padding:7px 9px}#desk textarea{padding:10px}#desk #topic{height:88px}#nav{gap:6px}.login-box{padding:20px 12px}.turn-chip,.send,.ghost-btn,.pickle-chip,.spin-btn{min-height:44px}.send,.spin-btn{min-width:44px}.pickle-note{flex:1;min-width:0}.input-row{min-width:0}#msg-input{min-width:0}}
+@media(max-width:365px){#desk .member{padding:8px 6px}.member b:before{display:none}.member span{font-size:11px}#desk .modes button{font-size:12px;padding:4px 5px}.sheet{padding:11px}.modes{gap:0}.member b{font-size:13px}#desk .member{gap:3px}.login-wrap{padding:10px}.app-header{padding-left:8px;padding-right:8px}}
+@media(max-height:490px){body.board .app-header{padding-top:4px}body.board #nav{order:0;width:auto;margin-left:auto}body.board #sync-pill,body.board #demo-badge{display:none}}
+</style>
 </head>
 <body>
   <header class="app-header">
     <div class="header-row">
-      <div class="brand"><span>AI 비서실</span></div><nav id="nav" hidden><button id="board">회의실</button><button id="chat">대화 · 지시</button></nav>
+      <div class="brand"><span>AI 비서실</span></div><nav id="nav" aria-label="비서실" hidden><button id="board">회의실</button><button id="chat">대화 · 지시</button></nav>
       <span class="sync" id="sync-pill"><span class="dot"></span><span id="sync-text">연결 중</span></span>
       <span class="demo-badge hidden" id="demo-badge">DEMO</span>
       <div class="h-right hidden" id="user-bar">
@@ -673,7 +683,17 @@
     </div>
   </header>
 
-  <section id="desk" hidden><div class="layout"><div><div class="eyebrow">AI OFFICE &nbsp; / &nbsp; COUNCIL</div><h1>회의실</h1><div class="sheet"><label for="topic">새 요청</label><textarea id="topic" maxlength="2000" rows="3" placeholder="원하는 결과와 조건을 적어 주세요. 예) 모바일 화면의 불편한 점을 검토하고 개선안을 정해 줘."></textarea><div class="line"><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select><span id="route"></span></div><div class="line"><button id="launch">회의 만들기</button><button id="remote" hidden>서버 회의 시작</button></div><small id="reason"></small></div><div class="line"><h2>요청과 결정</h2><button class="quiet" id="save">기록 저장 ↓</button></div><div id="records"></div></div><aside><div class="sheet"><div class="line"><h2>참여자 역할</h2><span class="tag">GPT 총괄</span></div><div id="roster"></div><small id="availability"></small></div><div class="sheet guide"><b>회의 운영 원칙</b><p>각자 한 번씩 검토하고 GPT가 근거와 반론을 종합합니다. 비용 발생, 개인정보 공유, 외부 실행은 별도 확인이 필요합니다.</p>직접 기록은 이 탭에서만 유지됩니다. 새로고침 전에 저장하세요. 요청문을 복사하기 전에 개인정보를 지워 주세요.</div></aside></div></section><main class="timeline hidden" id="timeline">
+  <section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
+<div class="sheet setup">
+<div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
+<textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
+<div class="line"><b>참여 모델 <span id="count"></span></b><div class="modes"><button id="recommend">자동 추천</button><button id="everyone">전원 선택</button></div></div>
+<div id="roster"></div>
+<div class="path" aria-live="polite"><b id="mode"></b><div id="route"></div></div>
+<div class="line actions"><button id="launch">회의 만들기</button><button id="remote" hidden>서버 회의 시작</button></div><small id="reason"></small>
+</div>
+<div class="history"><div class="line"><h2>요청과 결정</h2><button class="quiet" id="save">기록 저장 ↓</button></div><div id="records"></div>
+<details class="guide sheet"><summary>회의 운영과 기록 보관</summary>직접 기록은 이 탭에서만 유지됩니다. 새로고침이나 로그아웃 전 기록을 저장하세요. 참여 변경은 새 안건에만 적용됩니다. GPT를 제외하면 종합 결정 없이 회신만 모읍니다. 요청문을 다른 모델에 전달하기 전에 개인정보를 제거하세요. 유료 호출과 외부 실행은 별도 확인이 필요합니다.</details></div></div></section><main class="timeline hidden" id="timeline">
     <div class="conn hidden" id="conn-banner">
       <span>릴레이 서버 연결이 지연되고 있어요. 무료 서버가 잠들었다 깨어나는 중일 수 있어요.</span>
       <button type="button" id="retry-btn">다시 시도</button>
@@ -705,18 +725,18 @@
   <section class="login-wrap" id="login-view">
     <div class="login-box">
       <h2>AI 비서실 로그인</h2>
-      <p>허용된 Google 계정으로 로그인하면 뮤즈·피클과의 회의와 작업 지시를 이어서 볼 수 있어요.</p>
+      <p>로그인하면 기존 대화와 작업 지시를 확인할 수 있습니다. 직접 기록은 로그인 없이도 가능합니다.</p>
       <label class="keep-login">
         <input type="checkbox" id="keep-login" checked />
         <span>로그인 상태 유지 (30일)</span>
       </label>
       <div id="gsi-btn"></div>
       <p class="note hidden" id="login-note"></p>
-      <p class="err" id="login-err"></p><a href="?demo=1" class="preview">회의실 미리보기 →</a>
+      <p class="err" id="login-err"></p><a href="?local=1" class="preview">로그인 없이 회의 기록하기</a><a href="?demo=1">예시 보기 →</a>
     </div>
   </section>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     (function () {
@@ -726,14 +746,14 @@
       var TOKEN_KEY = "ai_office_token";
       var EMAIL_KEY = "ai_office_email";
       var params = new URLSearchParams(location.search);
-      var DEMO = params.get("demo") === "1";
-      var DEMO_EMPTY = params.get("empty") === "1";
+      var LOCAL=params.get('local')==='1';var DEMO=LOCAL||params.get('demo')==='1';
+      var DEMO_EMPTY = LOCAL || params.get("empty") === "1";
       var DEMO_START_TOP = params.get("scroll") === "top";
       var POLL_MS = 4000;
 
       var cfg = null;
-      var token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
-      var email = localStorage.getItem(EMAIL_KEY) || sessionStorage.getItem(EMAIL_KEY) || "";
+      var token = DEMO ? "" : localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
+      var email = DEMO ? "" : localStorage.getItem(EMAIL_KEY) || sessionStorage.getItem(EMAIL_KEY) || "";
       var items = [];
       var pickleEnabled = false;
       var selectedTurns = 1;
@@ -1343,35 +1363,46 @@ function classify(t){
 let local=[],remote=[],caps=null,pendingKey=null,refreshing=false;
 const nameOf=a=>Object.hasOwn(roles,a)?roles[a][0]:'미확인', pathOf=p=>p.map(nameOf).join(' → ');
 const kindOf=()=>$('kind').value==='auto'?classify($('topic').value):$('kind').value;
+let chosen=null;
+const allRoles=plans.conflict;
+function selected(){return (chosen===null?plans[kindOf()]:chosen).slice()}
+$('roster').innerHTML=Object.entries(roles).map(([a,[n,r,c]])=>'<button type="button" class="member" role="switch" aria-label="'+n+' 참여" data-agent="'+a+'" style="--tone:'+c+'"><b>'+n+'</b><i aria-hidden="true"></i><span>'+r+'</span></button>').join('');
 function arrange(){
- const k=kindOf(),p=plans[k],s=caps?.plans?.[k];
- const ready=!!s&&s.at(-1)==='gpt'&&s.every(a=>caps.agents.includes(a)&&Object.hasOwn(roles,a));
- $('route').textContent=titles[k]+' · '+pathOf(p);$('remote').hidden=!ready;
- $('reason').textContent='회의 만들기는 직접 기록용입니다. 자동 전송되지 않습니다.'+(ready?' 서버 전송 순서  '+pathOf(s):'');
- $('availability').textContent=caps?'서버 등록  '+caps.agents.map(nameOf).join(', ')+' · 현재 접속 여부는 회신으로 확인하세요.':DEMO?'미리보기 · 실제 모델 호출 없음':'자동 회의 서버 미연결 · 기존 지시는 대화 탭에서 보내세요.';
+ const k=kindOf(),p=selected(),s=caps?.plans?.[k],manual=chosen!==null;
+ const ready=!!p.length&&!!caps&&(caps.custom_plan===true||JSON.stringify(p)===JSON.stringify(s))&&p.every(a=>caps.agents.includes(a));
+ for(const el of $('roster').children)el.setAttribute('aria-checked',String(p.includes(el.dataset.agent)));
+ $('recommend').setAttribute('aria-pressed',String(!manual));$('everyone').setAttribute('aria-pressed',String(p.length===6));
+ $('count').textContent=p.length+' / 6';$('mode').textContent=(manual?'직접 선택':'자동 추천')+' · '+titles[k];
+ $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
+ $('launch').disabled=!p.length||!$('topic').value.trim();$('remote').hidden=!ready;$('remote').disabled=starting||$('launch').disabled;
+ $('reason').textContent='회의 만들기는 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
+ $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 기존 지시는 대화 탭에서';
 }
-$('roster').innerHTML=Object.values(roles).map(([n,r,c])=>'<div class="person"><i style="background:'+c+'22;color:'+c+'">'+n[0]+'</i><b>'+n+'</b><span>'+r+'</span></div>').join('');
+let starting=false;
+$('roster').onclick=e=>{const a=e.target.closest('[data-agent]')?.dataset.agent;if(!a)return;
+ const p=selected();chosen=p.includes(a)?p.filter(x=>x!==a):[...p.filter(x=>x!=='gpt'),a,...(p.includes('gpt')?['gpt']:[])];arrange()};
+$('recommend').onclick=()=>{chosen=null;arrange()};$('everyone').onclick=()=>{chosen=allRoles.slice();arrange()};
 function view(on){document.body.classList.toggle('board',on);$('desk').hidden=!on;
  $('board').classList.toggle('active',on);$('chat').classList.toggle('active',!on);
- if(on){arrange();syncCouncil()}else{scrollToBottom(false)}
+ $('board').setAttribute('aria-pressed',String(on));$('chat').setAttribute('aria-pressed',String(!on));if(on){arrange();syncCouncil()}else{scrollToBottom(false)}
 }
 $('board').onclick=()=>view(true);$('chat').onclick=()=>view(false);$('topic').oninput=$('kind').onchange=arrange;
 function records(){return local.concat(remote)}
 function draw(){
  const list=records();$('save').hidden=!list.length;
  $('records').innerHTML=list.map((m,i)=>{
- const end=m.status==='completed'&&m.turns.at(-1)?.agent==='gpt',next=m.next_agent;
- return '<article class="sheet"><div class="line"><span class="tag">'+(m.sample?'예시':m.manual?'직접 기록':'서버')+' · '+escapeHtml(titles[m.kind])+'</span><b>'+(end?'검토 종료':nameOf(next)+' 대기')+'</b></div><h3>'+escapeHtml(m.topic)+'</h3><small>'+m.turns.length+' / '+m.plan.length+' &nbsp; '+pathOf(m.plan)+'</small>'+
- (end?'<div class="decision"><b>GPT 종합 의견</b><pre>'+escapeHtml(m.turns.at(-1).reply)+'</pre></div>':'')+
- (m.turns.length?'<details><summary>전체 회신 '+m.turns.length+'건</summary>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>':'')+
+ const end=m.status==='completed',chair=m.turns.at(-1)?.agent==='gpt',next=m.next_agent;
+ return '<article class="sheet"><div class="line"><span class="tag">'+(m.sample?'예시':m.manual?'직접 기록':'서버')+' · '+escapeHtml(titles[m.kind])+'</span><b>'+(end?(chair?'검토 종료':'회신 수집 완료'):nameOf(next)+' 대기')+'</b></div><h3>'+escapeHtml(m.topic)+'</h3><small>'+m.turns.length+' / '+m.plan.length+' &nbsp; '+pathOf(m.plan)+'</small>'+
+ (end&&chair?'<div class="decision"><b>GPT 종합 의견</b><pre>'+escapeHtml(m.turns.at(-1).reply)+'</pre></div>':'')+
+ (m.turns.length?'<details '+(end&&!chair?'open':'')+'><summary>전체 회신 '+m.turns.length+'건</summary>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>':'')+
  (m.manual&&!end?'<button data-copy="'+i+'" class="quiet">'+nameOf(next)+' 요청문 복사</button><textarea id="reply'+i+'" aria-label="'+nameOf(next)+' 회신" placeholder="해당 모델이 보낸 실제 답변을 붙여 넣으세요." maxlength="8000"></textarea><button data-add="'+i+'">회신 기록</button>':'')+'</article>'
  }).join('')||'<div class="sheet">아직 회의가 없습니다. 위에 요청을 적으면 참여 순서를 추천합니다.</div>';
  local.forEach((m,i)=>{if($('reply'+i))$('reply'+i).value=m.draft||''});
 }
 $('records').oninput=e=>{if(e.target.tagName==='TEXTAREA')local[+e.target.id.slice(5)].draft=e.target.value};
 $('launch').onclick=()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic){$('topic').focus();return}
- const plan=plans[kind];local.unshift({topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
- $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'nearest'})};
+ const plan=selected();if(!plan.length)return;local.unshift({topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
+ $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'start'})};
 $('records').onclick=async e=>{
  const b=e.target.dataset,i=+(b.copy??b.add),m=local[i];if(!m?.manual||!m.next_agent)return;
  const agent=m.next_agent;
@@ -1388,17 +1419,18 @@ async function syncCouncil(){if(DEMO||!token||refreshing||$('desk').hidden)retur
  caps=c;if(JSON.stringify(remote)!==JSON.stringify(data.items)){remote=data.items;draw()}
  }catch{caps=null}finally{refreshing=false;arrange()}}
 $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic||!caps||DEMO||!token||$('remote').disabled)return;
- const session=token;if(!pendingKey||pendingKey.topic!==topic||pendingKey.kind!==kind)pendingKey={topic,kind,request_id:crypto.randomUUID()};
+ const session=token,plan=selected();if(!plan.length||starting||$('remote').hidden)return;starting=true;
+ if(!pendingKey||pendingKey.topic!==topic||pendingKey.kind!==kind||JSON.stringify(pendingKey.plan)!==JSON.stringify(plan))pendingKey={topic,kind,plan,request_id:crypto.randomUUID()};
  $('remote').disabled=true;
  try{await apiFetch('/api/council/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingKey)});
  if(token!==session)return;pendingKey=null;if($('topic').value.trim()===topic)$('topic').value='';toast('서버 접수 완료');await syncCouncil()
- }catch(e){toast('접수 확인 필요 · '+e.message)}finally{$('remote').disabled=false}};
+ }catch(e){toast('접수 확인 필요 · '+e.message)}finally{starting=false;arrange()}};
 setInterval(()=>{if(caps&&!document.hidden)syncCouncil()},15000);
 function openDesk(){$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();view(params.get('view')!=='chat')}
 function showLogin() {
-local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
+chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
         $("composer-bar").classList.add("hidden");
@@ -1464,7 +1496,7 @@ local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('t
             size: "large",
             text: "signin_with",
             shape: "pill",
-            width: 280
+            width: Math.min(280,Math.max(200,window.innerWidth-64))
           });
         } else {
           setTimeout(waitForGsi, 200);
@@ -1550,8 +1582,9 @@ local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('t
 
       /* ───────── 부팅 ───────── */
       async function boot() {
-        if (DEMO) { startDemo();openDesk(); return; }
+        if (DEMO) {startDemo();openDesk();if(LOCAL){$('chat').hidden=true;$('sync-pill').classList.add('hidden');$('demo-badge').classList.add('hidden');view(true)}return;}
         try {
+          const gsi=document.createElement('script');gsi.src='https://accounts.google.com/gsi/client';gsi.async=true;document.head.appendChild(gsi);
           var res = await fetch("./config.json", { cache: "no-store" });
           cfg = await res.json();
         } catch (e) {
