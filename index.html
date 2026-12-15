@@ -659,12 +659,24 @@
 @media(max-width:600px){#desk{padding:16px max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.app-header{padding:calc(8px + env(safe-area-inset-top)) 12px 7px}.intro{gap:4px 12px}#desk h1{font-size:23px}#availability{font-size:12px}.sheet{padding:14px;border-radius:15px}#desk .member{padding:10px}#roster{gap:7px}#desk .modes button{padding:5px 8px}.member b{font-size:14px}.member span{font-size:11.5px}#desk select{padding:7px 9px}#desk textarea{padding:10px}#desk #topic{height:88px}#nav{gap:6px}.login-box{padding:20px 12px}.turn-chip,.send,.ghost-btn,.pickle-chip,.spin-btn{min-height:44px}.send,.spin-btn{min-width:44px}.pickle-note{flex:1;min-width:0}.input-row{min-width:0}#msg-input{min-width:0}}
 @media(max-width:365px){#desk .member{padding:8px 6px}.member b:before{display:none}.member span{font-size:11px}#desk .modes button{font-size:12px;padding:4px 5px}.sheet{padding:11px}.modes{gap:0}.member b{font-size:13px}#desk .member{gap:3px}.login-wrap{padding:10px}.app-header{padding-left:8px;padding-right:8px}}
 @media(max-height:490px){body.board .app-header{padding-top:4px}body.board #nav{order:0;width:auto;margin-left:auto}body.board #sync-pill,body.board #demo-badge{display:none}}
-.handoff{display:flex;gap:8px;flex-wrap:wrap}.handoff>*{flex:1;white-space:nowrap;text-align:center}.handoff a,#desk .transfer button[data-add]{background:#86e6ca;color:#0d2c2c;min-height:44px;border-radius:10px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;font-weight:700}.transfer{margin-top:14px}.transfer .line{gap:5px}.transfer textarea{min-height:116px}#desk .transfer button[disabled]{opacity:.5}.transfer small{line-height:1.65}.member{min-height:66px}.login-box{overflow-wrap:anywhere}body.board .app-header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}@media(max-width:600px){#desk .transfer button,.handoff a{font-size:13px}#desk .transfer small{font-size:13px}}</style>
+.handoff{display:flex;gap:8px;flex-wrap:wrap}.handoff>*{flex:1;white-space:nowrap;text-align:center}.handoff a,#desk .transfer button[data-add]{background:#86e6ca;color:#0d2c2c;min-height:44px;border-radius:10px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;font-weight:700}.transfer{margin-top:14px}.transfer .line{gap:5px}.transfer textarea{min-height:116px}#desk .transfer button[disabled]{opacity:.5}.transfer small{line-height:1.65}.member{min-height:66px}.login-box{overflow-wrap:anywhere}body.board .app-header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}@media(max-width:600px){#desk .transfer button,.handoff a{font-size:13px}#desk .transfer small{font-size:13px}}
+body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,body.dialogue #sync-pill{display:none!important}
+#direct{flex:1;min-height:0;overflow:auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom));font-size:15px;line-height:1.5;--tint:#86e6ca}
+.inbox{max-width:1090px;margin:auto;height:100%;min-height:530px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+.people,.thread{background:#141e2d;border:1px solid #2b394c;border-radius:19px;min-width:0;overflow:auto}.people{padding:18px 12px}.people>.rowD{padding:0 8px 16px}.rowD{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}#direct h2{font-size:17px;margin:0}#direct small,#direct .tipD,#noticeD,#countD{font-size:13px;color:#adbed3}.tipD{margin:20px 9px}.thread{display:flex;flex-direction:column;overflow:hidden}.threadHead,.writer{padding:18px 22px;flex-shrink:0}.threadHead{border-bottom:1px solid #2c394a}.threadHead>.rowD+.rowD{margin-top:14px}#direct button,#direct a,#send-btn{border:1px solid #38495e;color:#dee9f5;background:#1d2b40;border-radius:11px;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:8px 13px;text-decoration:none}#direct button:hover,#direct a:hover{filter:brightness(1.18)}#direct button:disabled{opacity:.45;cursor:default}#direct button.primaryD,#direct a.primaryD,#send-btn{background:#84e6cc;color:#102e2b;border-color:transparent}#send-btn{width:auto;white-space:nowrap;flex:0 0 auto}.input-row textarea{min-width:0}
+#contacts{display:grid;gap:6px}#contacts button,#identity{display:flex;gap:11px;align-items:center;text-align:left}#contacts button{background:transparent;border-color:transparent;padding:12px 9px;min-width:0}#contacts button[aria-pressed=true]{background:#22364a;border-color:var(--tint)}#contacts small,#identity small{display:block;font-weight:400;margin-top:2px}#direct i.markD{display:grid;place-items:center;border-radius:12px;width:38px;height:38px;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,#101721);font-style:normal;font-size:16px;font-weight:700;flex:none}#identity b{font-size:19px;color:var(--tint)}#contacts .pendingD{color:#f6c881}#direct #exportD{font-size:13px;padding:6px 10px}#purposes{display:flex;padding:3px;background:#0c1421;border-radius:12px;gap:3px}#purposes button{background:none;border:0;color:#aebdd0;min-width:80px}#purposes button[aria-pressed=true]{background:#2b4056;color:#fff}#channelD{color:#acc2de;font-size:13px}
+#messagesD{overflow:auto;flex:1;min-height:0;background:#0f1724;padding:18px 22px;overscroll-behavior:contain;overflow-wrap:anywhere;scroll-padding:12px}.blankD{max-width:450px;text-align:center;margin:5vh auto 0;padding:8px;color:#b0c0d4;word-break:keep-all;font-size:14px}.blankD b{color:#e4eef9;font-size:18px}.blankD p{margin:9px 0 18px}.blankD button{max-width:100%}#messagesD .entryD{margin-bottom:16px;display:grid;justify-items:start;gap:6px}#messagesD .mineD{justify-items:end}.entryD pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65;margin:0;max-width:92%;min-width:0;padding:12px 16px;background:#202e42;border-radius:14px 14px 14px 3px}.mineD pre{background:#203d4c;border-radius:14px 14px 3px 14px}#direct .entryD small{color:var(--tint)}#direct .mineD small{color:#c4d4e8}.toolsD{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.toolsD a{display:flex;align-items:center}
+.writer{border-top:1px solid #2b3a4d}.writer label{font-weight:700;color:var(--tint)}#draftD{width:100%;display:block;resize:vertical;background:#0e1724;border:1px solid #364860;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:12px;margin:9px 0;min-height:65px;max-height:22dvh}#draftD::placeholder{color:#96a8c0}#barD button:last-child{margin-left:auto}#noticeD{margin-top:9px;overflow-wrap:anywhere}#nav button{white-space:nowrap}#relayTitle{display:block;font-size:13px;color:#9ee7d5;margin:0 0 6px}#contacts button:focus-visible,#direct a:focus-visible{outline:2px solid #91c9ff;outline-offset:2px}
+@media(max-width:900px){.inbox{grid-template-columns:206px minmax(0,1fr);gap:10px}#direct{padding:12px}.people{padding:12px 7px}#contacts button{padding:10px 6px;gap:7px}.threadHead,.writer,#messagesD{padding:12px 14px}}
+@media(max-width:740px){#direct{padding:0;overflow:auto}.inbox{height:100%;min-height:0;display:flex;flex-direction:column;gap:0}.people,.thread{border:none;border-radius:0}.people{padding:8px 10px;flex:none;background:#0d131f}.people>.rowD,.tipD,#contacts i.markD,#identity small{display:none}#contacts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#contacts button{display:block;text-align:center;border:1px solid #2a3b51;background:#151f2d;padding:5px 2px;font-size:13px;position:relative}#contacts small{display:none}#contacts .pendingD{display:block;position:absolute;top:5px;right:6px;height:7px;width:7px;font-size:0;border-radius:50%;background:#f6c881}#contacts button[aria-pressed=true]{color:var(--tint)}.thread{flex:1;min-height:405px}.threadHead,.writer,#messagesD{padding:9px 12px}.threadHead>.rowD+.rowD{margin-top:6px}#identity b{font-size:17px}#identity i.markD{width:30px;height:30px;font-size:14px}.writer{padding-bottom:calc(9px + env(safe-area-inset-bottom))}#direct button,#direct a{font-size:13px;padding:6px 9px}#purposes button{min-width:65px}.blankD{margin:0 auto;padding:6px 2px}.blankD b{font-size:16px}.blankD p{margin:6px 0 12px}#draftD{height:72px;margin:6px 0}#noticeD{font-size:12px;margin-top:6px}.entryD pre{font-size:14px;padding:10px 12px}#nav button{font-size:13px;padding:7px 8px}.writer label{font-size:14px}#barD{gap:5px}#send-btn{font-size:13px;padding:6px 9px}}
+@media(max-height:720px) and (max-width:740px){#contacts{display:flex;overflow-x:auto}#contacts button{min-width:76px;flex:1}.threadHead{display:flex;align-items:center;justify-content:space-between;gap:4px}.threadHead>.rowD+.rowD{margin:0}#identity i.markD,#channelD{display:none}#direct #exportD{font-size:12px;padding:5px}#identity b{font-size:15px}#purposes button{min-width:46px}.thread{min-height:405px}}
+@media(max-width:365px){#nav button{padding:5px;font-size:12px}#direct #barD button{padding:5px 7px;font-size:12px}.threadHead,.writer{padding-left:8px;padding-right:8px}#direct #exportD{font-size:12px}}
+</style>
 </head>
 <body>
   <header class="app-header">
     <div class="header-row">
-      <div class="brand"><span>AI 비서실</span></div><nav id="nav" aria-label="비서실" hidden><button id="board">회의실</button><button id="chat">대화 · 지시</button></nav>
+      <div class="brand"><span>AI 비서실</span></div><nav id="nav" aria-label="비서실" hidden><button id="board">회의실</button><button id="chat">대화 · 지시</button><button id="relayTab">뮤즈·피클</button></nav>
       <span class="sync" id="sync-pill"><span class="dot"></span><span id="sync-text">연결 중</span></span>
       <span class="demo-badge hidden" id="demo-badge">DEMO</span>
       <div class="h-right hidden" id="user-bar">
@@ -683,7 +695,15 @@
     </div>
   </header>
 
-  <section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
+  <section hidden id="direct" aria-label="모델별 대화와 지시">
+<div class="inbox"><aside class="people"><div class="rowD"><h2>대화 상대</h2><small>6개 모델</small></div><div id="contacts" role="group" aria-label="대화 상대 선택"></div><p class="tipD">대화와 지시 초안은 모델별로 이 탭에 보관됩니다. 새로고침 전에 필요한 기록을 저장하세요.</p></aside>
+<div class="thread"><div class="threadHead"><div class="rowD"><div id="identity"></div><button id="exportD" disabled>기록 저장 ↓</button></div>
+<div class="rowD"><div id="purposes" role="group" aria-label="요청 유형"><button data-mode="talk">대화</button><button data-mode="task">작업 지시</button></div><span id="channelD">직접 전달</span></div></div>
+<div id="messagesD" tabindex="0" aria-label="선택한 모델의 기록"></div>
+<div class="writer"><div class="rowD"><label id="targetD" for="draftD"></label><span id="countD"></span></div>
+<textarea id="draftD" rows="3" maxlength="8000"></textarea>
+<div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
+<div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
 <div class="sheet setup">
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
@@ -704,7 +724,7 @@
   <footer class="composer-bar hidden" id="composer-bar">
     <form class="composer" id="composer" autocomplete="off">
       <button class="jump hidden" type="button" id="jump-btn">↓ 새 답변 보기</button>
-      <div class="turns" id="turns">
+      <label id="relayTitle" for="msg-input">받는 모델 · 뮤즈</label><div class="turns" id="turns">
         <button class="turn-chip on" type="button" data-turns="1">단발</button>
         <button class="turn-chip" type="button" data-turns="2">2턴</button>
         <button class="turn-chip" type="button" data-turns="4">4턴</button>
@@ -712,7 +732,7 @@
       </div>
       <div class="turn-hint hidden" id="turn-hint">피클 OFF 상태라 뮤즈 1턴만 답해요</div>
       <div class="input-row">
-        <textarea id="msg-input" rows="1" placeholder="뮤즈·피클에게 지시하기" enterkeyhint="send"></textarea>
+        <textarea id="msg-input" rows="1" placeholder="뮤즈에게 요청할 내용을 적어 주세요." enterkeyhint="send"></textarea>
         <button class="send" type="submit" id="send-btn" aria-label="전송" title="전송 (Ctrl+Enter)">↑</button>
       </div>
       <div class="hint-row">
@@ -732,7 +752,7 @@
       </label>
       <div id="gsi-btn"></div>
       <p class="note hidden" id="login-note"></p>
-      <p class="err" id="login-err"></p><a href="?local=1" class="preview">로그인 없이 회의 기록하기</a><a href="?demo=1">예시 보기 →</a>
+      <p class="err" id="login-err"></p><a href="?local=1" class="preview">로그인 없이 회의실 열기</a><a href="?local=1&amp;view=chat">모델별 대화 · 지시 →</a> <a href="?demo=1">예시 보기 →</a>
     </div>
   </section>
 
@@ -941,14 +961,15 @@
 
       function speakerInfo(it) {
         if (it.source === "pickle") return { cls: "pickle", label: "🥒 피클", name: "피클" };
-        return { cls: "muse", label: "✨ 뮤즈", name: "뮤즈" };
+        if(['agent-room','muse','web'].includes(it.source))return { cls: 'muse', label: '✨ 뮤즈', name: '뮤즈' };
+        const n=Object.hasOwn(roles,it.source)?nameOf(it.source):'담당 미확인';return {cls:'',label:n,name:n};
       }
 
       var MUSE = { cls: "muse", label: "✨ 뮤즈", name: "뮤즈" };
 
       function waitingText(it) {
         if (it.source === "pickle") return "피클 다음 폴링(최대 5분) 대기 중...";
-        return "뮤즈 답변 대기 중...";
+        return speakerInfo(it).name+' 답변 대기 중...';
       }
 
       /* ───────── 렌더 ───────── */
@@ -985,7 +1006,7 @@
 
       function userBubble(it) {
         var isPickleInstruction = it.source === "pickle";
-        var who = isPickleInstruction ? "🥒 피클" : "👤 나";
+        var who = isPickleInstruction ? "피클 → 뮤즈" : "나 → 뮤즈";
         return '<div class="msg right">' +
           '<div class="msg-meta"><span class="who me">' + who + "</span>" +
           '<span class="t">' + escapeHtml(fmtTime(it.created_at)) + "</span></div>" +
@@ -996,7 +1017,7 @@
       function meetingStartHtml(mt) {
         return '<div class="m-start">' +
           '<div class="m-start-line"><span class="line"></span>' +
-          '<span class="chip">🗂️ 자동 회의 · ' + mt.max + "턴</span>" +
+          '<span class="chip">뮤즈·피클 회의 · ' + mt.max + "턴</span>" +
           '<span class="line"></span></div>' +
           (mt.topic ? '<div class="m-start-topic">' + escapeHtml(mt.topic) + "</div>" : "") +
           "</div>";
@@ -1040,7 +1061,7 @@
         return '<div class="empty">' +
           '<div class="emoji">🏢</div>' +
           "<h2>무엇을 도와드릴까요?</h2>" +
-          "<p>주제를 적으면 뮤즈가 답하고, 피클 참여가 켜져 있으면 자동 회의로 이어집니다.</p>" +
+          "<p>주제를 적으면 뮤즈가 답하고, 피클을 켜고 2턴 이상을 선택하면 함께 회의합니다.</p>" +
           '<div class="examples">' +
           examples.map(function (t) {
             return '<button class="ex" type="button" data-example="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>";
@@ -1158,7 +1179,7 @@
           lastSig = sig;
           setSync("ok", "동기화됨");
           $("conn-banner").classList.add("hidden");
-          if ($("desk").hidden && !document.hidden) ackDone(list);
+          if ($("desk").hidden && $("direct").hidden && !document.hidden) ackDone(list);
         } catch (e) {
           setSync("err", "연결 지연");
           $("conn-banner").classList.remove("hidden");
@@ -1196,7 +1217,7 @@
           pickleEnabled = !!(data && data.pickle_enabled);
           renderPickle();
           if (!turnsTouched) {
-            selectedTurns = pickleEnabled ? 4 : 1;
+            selectedTurns = 1;
             renderTurns();
           }
         } catch (e) {
@@ -1233,6 +1254,11 @@
 
       /* ───────── 턴 선택 ───────── */
       function renderTurns() {
+        const group=pickleEnabled&&selectedTurns>1;
+        const target=group?'뮤즈 → 피클 · '+selectedTurns+'턴':'뮤즈 단독';
+        $('relayTitle').textContent=(DEMO?'미리보기':'서버 전송')+' · '+target;
+        $('send-btn').textContent=group?'회의 시작':'뮤즈 전송';$('send-btn').setAttribute('aria-label',target+' 전송');
+        inputEl.placeholder=group?'뮤즈가 먼저 답할 회의 주제':'뮤즈에게 요청할 내용을 적어 주세요.';
         var chips = document.querySelectorAll(".turn-chip");
         for (var i = 0; i < chips.length; i++) {
           chips[i].classList.toggle("on", +chips[i].getAttribute("data-turns") === selectedTurns);
@@ -1312,7 +1338,7 @@
       }
 
       async function sendMessage() {
-        if (sendBusy) return;
+        if (sendBusy||pickleBusy||!$('direct').hidden||!$('desk').hidden)return;
         var text = inputEl.value.trim();
         if (!text) { inputEl.focus(); return; }
         if (DEMO) { toast("데모 미리보기예요. 실제 전송은 로그인 후에 됩니다."); return; }
@@ -1324,9 +1350,9 @@
           await apiFetch("/api/muse-chat/send", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text, meeting_turns: selectedTurns })
+            body: JSON.stringify({ message: text, meeting_turns: pickleEnabled?selectedTurns:1 })
           });
-          inputEl.value = "";
+          if(inputEl.value.trim()===text)inputEl.value = "";
           autosize();
           await loadFeed({ force: true, scrollBottom: true });
           toast(selectedTurns >= 2 && !pickleEnabled
@@ -1376,17 +1402,58 @@ function arrange(){
  $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
  $('launch').disabled=!p.length||!$('topic').value.trim();$('remote').hidden=!ready;$('remote').disabled=starting||$('launch').disabled;
  $('reason').textContent='회의 만들기는 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
- $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 기존 지시는 대화 탭에서';
+ $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 서버 지시는 뮤즈·피클 탭에서';
 }
 let starting=false;
 $('roster').onclick=e=>{const a=e.target.closest('[data-agent]')?.dataset.agent;if(!a)return;
  const p=selected();chosen=p.includes(a)?p.filter(x=>x!==a):[...p.filter(x=>x!=='gpt'),a,...(p.includes('gpt')?['gpt']:[])];arrange()};
 $('recommend').onclick=()=>{chosen=null;arrange()};$('everyone').onclick=()=>{chosen=allRoles.slice();arrange()};
-function view(on){document.body.classList.toggle('board',on);$('desk').hidden=!on;
- $('board').classList.toggle('active',on);$('chat').classList.toggle('active',!on);
- $('board').setAttribute('aria-pressed',String(on));$('chat').setAttribute('aria-pressed',String(!on));if(on){arrange();syncCouncil()}else{scrollToBottom(false)}
+
+let contact=Object.hasOwn(roles,params.get('model'))?params.get('model'):'gpt';
+let threads={},intent='talk';
+const kindsD={talk:'대화',task:'작업 지시'};
+const initialD={gpt:'G',muse:'뮤',pickle:'피',hark:'하',claude:'C',gemini:'Ge'};
+const cuesD={gpt:'두 가지 안의 장단점을 비교하고 하나를 추천해 줘.',muse:'오늘 바로 실행할 수 있는 순서로 정리해 줘.',pickle:'이 일의 우선순위와 일정을 정리해 줘.',hark:'이 계획에서 놓치기 쉬운 위험을 찾아 줘.',claude:'이 설계의 오류 가능성과 개선 방법을 검토해 줘.',gemini:'이 주장의 근거와 출처를 확인해 줘.'};
+function boxD(a=contact,k=intent){const key=a+'-'+k;return threads[key]??={agent:a,mode:k,entries:[],draft:'',answer:'',pending:null}}
+function markD(a){return '<i class="markD" aria-hidden="true">'+initialD[a]+'</i>'}
+function updateContacts(){for(const b of $('contacts').children){const a=b.dataset.to,s=b.querySelector('small');const both=[boxD(a,'talk'),boxD(a,'task')];const active=both.filter(x=>x.pending||x.draft||x.answer);b.setAttribute('aria-pressed',String(a===contact));s.classList.toggle('pendingD',!!active.length);s.textContent=active.length?active.map(x=>kindsD[x.mode]+(x.pending?' 회신 입력':' 작성 중')).join(' · '):roles[a][1];b.title=nameOf(a)+' · '+s.textContent}}
+$('contacts').innerHTML=Object.keys(roles).map(a=>'<button data-to="'+a+'" style="--tint:'+roles[a][2]+'">'+markD(a)+'<span>'+nameOf(a)+'<small></small></span></button>').join('');
+const writeD=$('draftD');
+function changeD(){const x=boxD(),n=nameOf(contact),answer=!!x.pending;const value=writeD.value;x[answer?'answer':'draft']=value;$('countD').textContent=value.length.toLocaleString()+' / 8,000';$('prepareD').disabled=!value.trim();$('reviseD').disabled=!!x.answer;$('exportD').disabled=!['talk','task'].some(k=>{const a=boxD(contact,k);return a.entries.length||a.pending||a.draft});updateContacts()}
+function drawD(){const a=contact,n=nameOf(a),x=boxD(),label=kindsD[intent],pending=x.pending;
+ $('direct').style.setProperty('--tint',roles[a][2]);$('exportD').setAttribute('aria-label',n+' 기록 저장');$('identity').innerHTML=markD(a)+'<div><b>'+n+'</b><small>'+roles[a][1]+'</small></div>';
+ for(const b of $('purposes').children){const m=b.dataset.mode;b.setAttribute('aria-pressed',String(m===intent));b.textContent=kindsD[m]+(boxD(a,m).pending?' •':'')}
+ const request=(msg,t)=>'<div class="entryD mineD"><small>나 → '+n+' · '+label+' · '+escapeHtml(fmtTime(t))+'</small><pre>'+escapeHtml(msg)+'</pre></div>';
+ let html=x.entries.map(v=>request(v.text,v.time)+'<div class="entryD"><small>'+n+' → 나 · 직접 기록 · '+escapeHtml(fmtTime(v.replied))+'</small><pre>'+escapeHtml(v.reply)+'</pre></div>').join('');
+ if(pending)html+=request(pending.text,pending.time)+'<div class="toolsD"><button data-copy-d>요청문 복사</button><a class="primaryD" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div>';
+ $('messagesD').innerHTML=html||'<div class="blankD"><b>'+n+(intent==='task'?' · 작업 지시':' · 1:1 대화')+'</b><p>'+(intent==='task'?'목표와 원하는 결과물을 적어 주세요.':'궁금한 점을 입력하거나 아래 예시로 시작하세요.')+'</p><button data-example-d>'+escapeHtml(cuesD[a])+'</button></div>';
+ $('targetD').textContent=pending?n+'의 회신 기록':n+'에게 '+(intent==='task'?'작업 지시':'질문');
+ writeD.value=pending?x.answer:x.draft;writeD.placeholder=pending?n+'에서 받은 답변을 붙여 넣으세요.':intent==='task'?'할 일, 조건, 마감과 결과물 형식':n+'에게 물어볼 내용을 적어 주세요.';
+ $('prepareD').textContent=pending?'회신 기록':n+' 요청 준비';$('reviseD').hidden=!pending;
+ $('noticeD').textContent=pending?'요청문을 복사해 '+n+'에 직접 붙여 넣으세요. '+(a==='pickle'?'모바일은 피클 앱으로 전환하세요.':'자동 전송되지 않습니다.'):'직접 전달 · 이 탭에서만 보관됩니다. 새로고침 전에 기록을 저장하세요.';
+ changeD();$('messagesD').scrollTop=$('messagesD').scrollHeight;
 }
-$('board').onclick=()=>view(true);$('chat').onclick=()=>view(false);$('topic').oninput=$('kind').onchange=arrange;
+$('contacts').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;contact=b.dataset.to;drawD()};
+$('purposes').onclick=e=>{if(e.target.dataset.mode){intent=e.target.dataset.mode;drawD()}};
+writeD.oninput=changeD;
+$('prepareD').onclick=()=>{const x=boxD(),text=writeD.value.trim();if(!text)return;
+ if(x.pending){if(text===x.pending.text||text===x.pending.prompt){toast('요청문과 같은 내용입니다. 답변을 확인하세요.');return}
+ x.entries.push({text:x.pending.text,time:x.pending.time,reply:text,replied:new Date().toISOString()});x.answer='';x.pending=null}
+ else{x.pending={text,time:new Date().toISOString(),prompt:intent==='task'?'[작업 지시]\n'+text+'\n\n결과와 미완료 항목을 구분해 주세요. 비용 발생이나 외부 공유는 먼저 확인하세요.':text};x.draft=''}drawD()};
+$('reviseD').onclick=()=>{const x=boxD();if(!x.pending||x.answer)return;x.draft=x.pending.text;x.pending=null;drawD();writeD.focus()};
+$('pasteD').onclick=async()=>{const x=boxD(),p=x.pending;if(writeD.value){toast('입력 중인 내용은 직접 수정해 주세요.');writeD.focus();return}
+ try{const t=await navigator.clipboard.readText();if(boxD()!==x||p!==x.pending||writeD.value||$('direct').hidden)return;if(!t.trim()||t.length>8000){toast('1~8,000자 내용을 붙여 넣어 주세요.');return}writeD.value=t;changeD();writeD.focus()}catch{if(boxD()===x){writeD.focus();toast('입력칸에 직접 붙여 넣어 주세요.')}}};
+$('messagesD').onclick=async e=>{const x=boxD();if(e.target.hasAttribute('data-example-d')){if(!writeD.value){writeD.value=cuesD[contact];changeD()}writeD.focus();return}
+ if(e.target.hasAttribute('data-copy-d')&&x.pending){const p=x.pending.prompt;try{await navigator.clipboard.writeText(p);toast(nameOf(x.agent)+' 요청문 복사 완료')}catch{if(x===boxD())window.prompt('요청문을 복사하세요',p)}}};
+$('exportD').onclick=()=>{const n=nameOf(contact);const data=['talk','task'].map(k=>{const x=boxD(contact,k);return [kindsD[k],...x.entries.map(v=>'나 → '+n+' · '+fmtTime(v.time)+'\n'+v.text+'\n\n'+n+' → 나 (직접 기록) · '+fmtTime(v.replied)+'\n'+v.reply),x.pending?'[준비한 요청]\n'+x.pending.text:'',x.draft?'[초안]\n'+x.draft:'',x.answer?'[회신 초안]\n'+x.answer:''].filter(Boolean).join('\n\n')}).join('\n\n');const url=URL.createObjectURL(new Blob(['\ufeff'+n+' · 직접 기록\n\n'+data],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=contact+'-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+function resetDirect(){threads={};contact='gpt';intent='talk';writeD.value='';$('messagesD').replaceChildren();$('direct').hidden=true;document.body.classList.remove('dialogue')}
+function view(on){const direct=on==='direct',board=on===true;
+ document.body.classList.toggle('board',board);document.body.classList.toggle('dialogue',direct);$('desk').hidden=!board;$('direct').hidden=!direct;
+ for(const [id,active] of [['board',board],['chat',direct],['relayTab',!direct&&!board]]){$(id).classList.toggle('active',active);$(id).setAttribute('aria-pressed',String(active))}
+ if(board){arrange();syncCouncil()}else if(direct){drawD()}else{renderTurns();autosize();scrollToBottom(false);if(!DEMO)loadFeed({force:true,scrollBottom:true})}
+}
+$('board').onclick=()=>view(true);$('chat').onclick=()=>view('direct');$('relayTab').onclick=()=>view(false);
+$('topic').oninput=$('kind').onchange=arrange;
 function records(){return local.concat(remote)}
 const portals={gpt:'https://chatgpt.com/',muse:'https://muse.ai/',pickle:'pickle-desktop://',hark:'https://hark.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
 function handoff(a,i){
@@ -1436,8 +1503,8 @@ $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();
 setInterval(()=>{if(caps&&!document.hidden)syncCouncil()},15000);
 function openDesk(){$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
- draw();view(params.get('view')!=='chat')}
-function showLogin() {
+ draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
+function showLogin() {resetDirect();
 chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
@@ -1592,7 +1659,7 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
       async function boot() {
         if(LOCAL&&window.self===window.top&&params.has('preview')){const width=Number(params.get('preview'));if([320,360,375,390,412,768].includes(width)){const f=document.createElement('iframe');f.width=String(width);f.height='844';f.title='모바일 회의실';f.style.cssText='margin:auto;max-width:100%;max-height:100dvh;border:0';f.src='?local=1';document.body.replaceChildren(f);return}}
 
-        if (DEMO) {startDemo();openDesk();if(LOCAL){$('chat').hidden=true;$('sync-pill').classList.add('hidden');$('demo-badge').classList.add('hidden');view(true)}return;}
+        if (DEMO) {startDemo();openDesk();if(LOCAL){$('sync-pill').classList.add('hidden');$('demo-badge').classList.add('hidden')}return;}
         try {
           const gsi=document.createElement('script');gsi.src='https://accounts.google.com/gsi/client';gsi.async=true;document.head.appendChild(gsi);
           var res = await fetch("./config.json", { cache: "no-store" });
