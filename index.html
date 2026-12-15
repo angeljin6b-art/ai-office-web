@@ -1187,6 +1187,7 @@
 
       async function togglePickle() {
         if (pickleBusy) return;
+        if (DEMO) { toast("데모 미리보기예요. 피클 참여 설정은 로그인 후에 바뀝니다."); return; }
         pickleBusy = true;
         var btn = $("pickle-toggle");
         btn.disabled = true;
