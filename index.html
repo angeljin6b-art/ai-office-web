@@ -671,6 +671,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 @media(max-width:740px){#direct{padding:0;overflow:auto}.inbox{height:100%;min-height:0;display:flex;flex-direction:column;gap:0}.people,.thread{border:none;border-radius:0}.people{padding:8px 10px;flex:none;background:#0d131f}.people>.rowD,.tipD,#contacts i.markD,#identity small{display:none}#contacts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#contacts button{display:block;text-align:center;border:1px solid #2a3b51;background:#151f2d;padding:5px 2px;font-size:13px;position:relative}#contacts small{display:none}#contacts .pendingD{display:block;position:absolute;top:5px;right:6px;height:7px;width:7px;font-size:0;border-radius:50%;background:#f6c881}#contacts button[aria-pressed=true]{color:var(--tint)}.thread{flex:1;min-height:405px}.threadHead,.writer,#messagesD{padding:9px 12px}.threadHead>.rowD+.rowD{margin-top:6px}#identity b{font-size:17px}#identity i.markD{width:30px;height:30px;font-size:14px}.writer{padding-bottom:calc(9px + env(safe-area-inset-bottom))}#direct button,#direct a{font-size:13px;padding:6px 9px}#purposes button{min-width:65px}.blankD{margin:0 auto;padding:6px 2px}.blankD b{font-size:16px}.blankD p{margin:6px 0 12px}#draftD{height:72px;margin:6px 0}#noticeD{font-size:12px;margin-top:6px}.entryD pre{font-size:14px;padding:10px 12px}#nav button{font-size:13px;padding:7px 8px}.writer label{font-size:14px}#barD{gap:5px}#send-btn{font-size:13px;padding:6px 9px}}
 @media(max-height:720px) and (max-width:740px){#contacts{display:flex;overflow-x:auto}#contacts button{min-width:76px;flex:1}.threadHead{display:flex;align-items:center;justify-content:space-between;gap:4px}.threadHead>.rowD+.rowD{margin:0}#identity i.markD,#channelD{display:none}#direct #exportD{font-size:12px;padding:5px}#identity b{font-size:15px}#purposes button{min-width:46px}.thread{min-height:405px}}
 @media(max-width:365px){#nav button{padding:5px;font-size:12px}#direct #barD button{padding:5px 7px;font-size:12px}.threadHead,.writer{padding-left:8px;padding-right:8px}#direct #exportD{font-size:12px}}
+#direct #stageD{color:#94e6d7;font-size:13px;padding:6px 10px}#direct .entryD{grid-template-columns:minmax(0,1fr)}#direct .entryD>pre{width:fit-content}#direct .entryD.mineD{justify-items:end}#nav{min-width:0}@media(max-width:365px){#direct #stageD{font-size:12px;padding:4px 6px}}@media(max-height:720px) and (max-width:740px){.threadHead{flex-wrap:wrap}#direct #stageD{font-size:12px;padding:5px}#contacts button{min-width:66px}}@media(max-width:740px){.writer{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}}
 </style>
 </head>
 <body>
@@ -698,7 +699,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
   <section hidden id="direct" aria-label="모델별 대화와 지시">
 <div class="inbox"><aside class="people"><div class="rowD"><h2>대화 상대</h2><small>6개 모델</small></div><div id="contacts" role="group" aria-label="대화 상대 선택"></div><p class="tipD">대화와 지시 초안은 모델별로 이 탭에 보관됩니다. 새로고침 전에 필요한 기록을 저장하세요.</p></aside>
 <div class="thread"><div class="threadHead"><div class="rowD"><div id="identity"></div><button id="exportD" disabled>기록 저장 ↓</button></div>
-<div class="rowD"><div id="purposes" role="group" aria-label="요청 유형"><button data-mode="talk">대화</button><button data-mode="task">작업 지시</button></div><span id="channelD">직접 전달</span></div></div>
+<div class="rowD"><div id="purposes" role="group" aria-label="요청 유형"><button data-mode="talk">대화</button><button data-mode="task">작업 지시</button></div><span id="channelD">직접 전달</span><button id="stageD" hidden>뮤즈 전송창으로</button></div></div>
 <div id="messagesD" tabindex="0" aria-label="선택한 모델의 기록"></div>
 <div class="writer"><div class="rowD"><label id="targetD" for="draftD"></label><span id="countD"></span></div>
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
@@ -1338,7 +1339,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
       }
 
       async function sendMessage() {
-        if (sendBusy||pickleBusy||!$('direct').hidden||!$('desk').hidden)return;
+        if (sendBusy||pickleBusy||(!DEMO&&!appReady)||!$('direct').hidden||!$('desk').hidden)return;
         var text = inputEl.value.trim();
         if (!text) { inputEl.focus(); return; }
         if (DEMO) { toast("데모 미리보기예요. 실제 전송은 로그인 후에 됩니다."); return; }
@@ -1416,17 +1417,24 @@ const initialD={gpt:'G',muse:'뮤',pickle:'피',hark:'하',claude:'C',gemini:'Ge
 const cuesD={gpt:'두 가지 안의 장단점을 비교하고 하나를 추천해 줘.',muse:'오늘 바로 실행할 수 있는 순서로 정리해 줘.',pickle:'이 일의 우선순위와 일정을 정리해 줘.',hark:'이 계획에서 놓치기 쉬운 위험을 찾아 줘.',claude:'이 설계의 오류 가능성과 개선 방법을 검토해 줘.',gemini:'이 주장의 근거와 출처를 확인해 줘.'};
 function boxD(a=contact,k=intent){const key=a+'-'+k;return threads[key]??={agent:a,mode:k,entries:[],draft:'',answer:'',pending:null}}
 function markD(a){return '<i class="markD" aria-hidden="true">'+initialD[a]+'</i>'}
-function updateContacts(){for(const b of $('contacts').children){const a=b.dataset.to,s=b.querySelector('small');const both=[boxD(a,'talk'),boxD(a,'task')];const active=both.filter(x=>x.pending||x.draft||x.answer);b.setAttribute('aria-pressed',String(a===contact));s.classList.toggle('pendingD',!!active.length);s.textContent=active.length?active.map(x=>kindsD[x.mode]+(x.pending?' 회신 입력':' 작성 중')).join(' · '):roles[a][1];b.title=nameOf(a)+' · '+s.textContent}}
+function updateContacts(){for(const b of $('contacts').children){const a=b.dataset.to,s=b.querySelector('small');const both=[boxD(a,'talk'),boxD(a,'task')];const active=both.filter(x=>x.pending||x.draft||x.answer);b.setAttribute('aria-pressed',String(a===contact));s.classList.toggle('pendingD',!!active.length);const total=both.reduce((sum,x)=>sum+x.entries.length,0);s.textContent=active.length?active.map(x=>(x.mode==='talk'?'대화':'지시')+(x.pending?' 회신':' 초안')).join(' · '):total?'기록 '+total+'건':roles[a][1];b.title=nameOf(a)+' · '+s.textContent}}
 $('contacts').innerHTML=Object.keys(roles).map(a=>'<button data-to="'+a+'" style="--tint:'+roles[a][2]+'">'+markD(a)+'<span>'+nameOf(a)+'<small></small></span></button>').join('');
 const writeD=$('draftD');
+$('stageD').onclick=()=>{
+ const x=boxD();if(contact!=='muse'||x.pending||LOCAL||pickleBusy)return;
+ const t=x.draft.trim();if(inputEl.value.trim()||sendBusy){toast('서버 입력창에 작성 중인 요청이 있습니다. 뮤즈·피클 탭에서 먼저 확인하세요.');return}
+ selectedTurns=1;turnsTouched=true;if(t){inputEl.value=(intent==='task'?'[작업 지시]\n':'')+t;x.draft='';drawD()}
+ view(false);if(t){inputEl.focus();toast('뮤즈 단독 전송창으로 옮겼습니다. 아직 전송되지 않았습니다.')}
+};
 function changeD(){const x=boxD(),n=nameOf(contact),answer=!!x.pending;const value=writeD.value;x[answer?'answer':'draft']=value;$('countD').textContent=value.length.toLocaleString()+' / 8,000';$('prepareD').disabled=!value.trim();$('reviseD').disabled=!!x.answer;$('exportD').disabled=!['talk','task'].some(k=>{const a=boxD(contact,k);return a.entries.length||a.pending||a.draft});updateContacts()}
 function drawD(){const a=contact,n=nameOf(a),x=boxD(),label=kindsD[intent],pending=x.pending;
  $('direct').style.setProperty('--tint',roles[a][2]);$('exportD').setAttribute('aria-label',n+' 기록 저장');$('identity').innerHTML=markD(a)+'<div><b>'+n+'</b><small>'+roles[a][1]+'</small></div>';
- for(const b of $('purposes').children){const m=b.dataset.mode;b.setAttribute('aria-pressed',String(m===intent));b.textContent=kindsD[m]+(boxD(a,m).pending?' •':'')}
+ for(const b of $('purposes').children){const m=b.dataset.mode;b.setAttribute('aria-pressed',String(m===intent));const thread=boxD(a,m);b.textContent=kindsD[m]+(thread.pending||thread.draft?' •':thread.entries.length?' '+thread.entries.length:'');b.setAttribute('aria-label',kindsD[m])}
  const request=(msg,t)=>'<div class="entryD mineD"><small>나 → '+n+' · '+label+' · '+escapeHtml(fmtTime(t))+'</small><pre>'+escapeHtml(msg)+'</pre></div>';
  let html=x.entries.map(v=>request(v.text,v.time)+'<div class="entryD"><small>'+n+' → 나 · 직접 기록 · '+escapeHtml(fmtTime(v.replied))+'</small><pre>'+escapeHtml(v.reply)+'</pre></div>').join('');
  if(pending)html+=request(pending.text,pending.time)+'<div class="toolsD"><button data-copy-d>요청문 복사</button><a class="primaryD" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div>';
  $('messagesD').innerHTML=html||'<div class="blankD"><b>'+n+(intent==='task'?' · 작업 지시':' · 1:1 대화')+'</b><p>'+(intent==='task'?'목표와 원하는 결과물을 적어 주세요.':'궁금한 점을 입력하거나 아래 예시로 시작하세요.')+'</p><button data-example-d>'+escapeHtml(cuesD[a])+'</button></div>';
+ $('stageD').hidden=LOCAL||a!=='muse'||!!pending;$('channelD').hidden=!$('stageD').hidden;
  $('targetD').textContent=pending?n+'의 회신 기록':n+'에게 '+(intent==='task'?'작업 지시':'질문');
  writeD.value=pending?x.answer:x.draft;writeD.placeholder=pending?n+'에서 받은 답변을 붙여 넣으세요.':intent==='task'?'할 일, 조건, 마감과 결과물 형식':n+'에게 물어볼 내용을 적어 주세요.';
  $('prepareD').textContent=pending?'회신 기록':n+' 요청 준비';$('reviseD').hidden=!pending;
