@@ -726,6 +726,7 @@
       var EMAIL_KEY = "ai_office_email";
       var params = new URLSearchParams(location.search);
       var DEMO = params.get("demo") === "1";
+      var DEMO_EMPTY = params.get("empty") === "1";
       var DEMO_START_TOP = params.get("scroll") === "top";
       var POLL_MS = 4000;
 
@@ -1331,6 +1332,7 @@
         $("composer-bar").classList.add("hidden");
         $("pickle-row").classList.add("hidden");
         $("user-bar").classList.add("hidden");
+        $("sync-pill").classList.add("hidden");
       }
 
       function showApp() {
@@ -1339,6 +1341,7 @@
         $("composer-bar").classList.remove("hidden");
         $("pickle-row").classList.remove("hidden");
         $("user-bar").classList.remove("hidden");
+        $("sync-pill").classList.remove("hidden");
         $("user-email").textContent = email;
         $("user-email").title = email;
       }
@@ -1516,7 +1519,7 @@
 
       function startDemo() {
         document.body.classList.add("demo-mode");
-        items = demoItems();
+        items = DEMO_EMPTY ? [] : demoItems();
         pickleEnabled = false;
         selectedTurns = 1;
         $("login-view").classList.add("hidden");
