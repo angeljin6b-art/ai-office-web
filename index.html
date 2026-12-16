@@ -673,6 +673,9 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 @media(max-width:365px){#nav button{padding:5px;font-size:12px}#direct #barD button{padding:5px 7px;font-size:12px}.threadHead,.writer{padding-left:8px;padding-right:8px}#direct #exportD{font-size:12px}}
 #direct #stageD{color:#94e6d7;font-size:13px;padding:6px 10px}#direct .entryD{grid-template-columns:minmax(0,1fr)}#direct .entryD>pre{width:fit-content}#direct .entryD.mineD{justify-items:end}#nav{min-width:0}@media(max-width:365px){#direct #stageD{font-size:12px;padding:4px 6px}}@media(max-height:720px) and (max-width:740px){.threadHead{flex-wrap:wrap}#direct #stageD{font-size:12px;padding:5px}#contacts button{min-width:66px}}@media(max-width:740px){.writer{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}}
 </style>
+<style>
+#budget{grid-column:1/-1;min-width:0;margin:0 0 12px;border:1px solid #304359;border-radius:17px;padding:14px 16px;background:#131f30;color:#e6eef8}#budget .cap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}#budget small{display:block;color:#abc0d6;line-height:1.55;font-size:12px}#budget .meters{display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}#budget progress{height:7px;width:100%;display:block;accent-color:#68e2c1;margin:7px 0;border:none;border-radius:8px;overflow:hidden;background:#38475e}#budget progress::-webkit-progress-bar{background:#38475e}#budget progress::-webkit-progress-value{background:#6de4c4}#budget .warn progress::-webkit-progress-value{background:#ff996d}#budget .warn strong,#warning{color:#ffb389}#warning{font-weight:650;line-height:1.6}#warning:empty{display:none}#budget summary{font-size:14px;color:#94cbff;cursor:pointer;padding:12px 0 2px}#budget form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:14px 0}#budget label{font-size:13px;min-width:0}#budget :is(input,select){margin-top:6px;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px;border:1px solid #435873;border-radius:9px;background:#0c1523;color:#f2f7ff;color-scheme:dark}#budget a{display:inline-block;padding:8px 16px 8px 0;color:#9eccfc;font-size:14px}.dispatch{margin:12px 0;display:grid;gap:8px}#budget [data-line]{font-size:13px;font-weight:500;color:#bed2e5}#budget strong{font-size:14px}#budget b{font-size:15px}#budget .warn [data-line]{color:#ffc299}@media(max-width:820px){#budget form{grid-template-columns:1fr 1fr}#budget form>:nth-child(4),#budget form button{grid-column:1/-1}}@media(max-width:650px){#budget .meters{grid-template-columns:1fr}#budget{padding:12px}#budget form label:first-child{grid-column:1/-1}}
+</style>
 </head>
 <body>
   <header class="app-header">
@@ -705,6 +708,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
 <div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
 <div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
+<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label>누적 사용액 ($)<input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
@@ -1394,7 +1398,52 @@ let chosen=null;
 const allRoles=plans.conflict;
 function selected(){return (chosen===null?plans[kindOf()]:chosen).slice()}
 $('roster').innerHTML=Object.entries(roles).map(([a,[n,r,c]])=>'<button type="button" class="member" role="switch" aria-label="'+n+' 참여" data-agent="'+a+'" style="--tone:'+c+'"><b>'+n+'</b><i aria-hidden="true"></i><span>'+r+'</span></button>').join('');
+
+let testBook={},lastMeter='',drafts=new Map();
+const dollars=n=>'$'+(n/100).toFixed(2);
+const budgetOf=a=>DEMO?testBook[a]:caps?.credits?.[a];
+function paintBudget(){
+ const warning=[];
+ const html=['gpt','claude'].map(a=>{
+ const b=budgetOf(a),n=nameOf(a);
+ if(!b?.grant)return '<div><div class="cap"><b>'+n+'</b><span data-line>잔액 미확인 · 호출 잠금</span></div><progress aria-label="'+n+' 사용률 미확인" max="100" value="0"></progress></div>';
+ const u=b.spent+(b.estimate||0)+(b.hold||0),limit=b.grant,ratio=Math.floor(u*10000/limit)/100,stop=u*100>=limit*95;
+ const why=stop?'95% 도달':Date.now()>=b.until*1000?'기간 만료':DEMO?'연습용':b.reason||'호출 가능';
+ if(stop)warning.push(n+' 사용률 '+ratio+'% · 새 API 호출 중지');
+ return '<div class="'+(stop?'warn':'')+'"><div class="cap"><b>'+n+' <strong>'+ratio+'%</strong></b><span data-line>'+escapeHtml(why)+'</span></div><progress aria-label="'+n+' 사용률" max="100" value="'+Math.min(100,ratio)+'"></progress><small>'+dollars(u)+' / '+dollars(limit)+' 사용 · 남음 '+dollars(Math.max(0,limit-u))+' · 중지선 '+dollars(Math.ceil(limit*95/100))+'</small><small>직접 입력 '+dollars(b.spent)+(b.estimate?' + 추산 '+dollars(b.estimate):'')+(b.hold?' + 확보 '+dollars(b.hold):'')+' · '+new Date(b.at*1000).toLocaleString('ko-KR')+'</small></div>';
+ }).join('');
+ if(lastMeter!==html){$('meters').innerHTML=html;lastMeter=html}
+ const msg=warning.join(' / ');if($('warning').textContent!==msg){$('warning').textContent=msg;if(msg)toast(msg,6000)}
+ $('bookNote').textContent=DEMO?'이 탭에서만 계산합니다. 실제 API 요청이나 서버 저장은 없습니다.':caps?.mixed?'콘솔에서 확인한 수치를 입력하세요. 로그인한 계정의 서버 임시 기록이며 재배포 시 초기화됩니다.':'서버 연결을 확인하는 동안 입력과 API 요청이 잠깁니다.';
+ $('ledger').hidden=!DEMO&&!caps?.mixed;
+}
+function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';$('spentUSD').value=b?.grant?(b.spent/100).toFixed(2):'';
+ if(!b?.until&&!DEMO){$('expiresUSD').value='';return}const d=new Date((b?.until||Math.floor(Date.now()/1000)+86400)*1000);$('expiresUSD').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+$('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
+const postDesk=(route,body)=>apiFetch('/api/council/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+$('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,session=token;
+ const data={agent:a,grant:Math.round($('grantUSD').valueAsNumber*100),spent:Math.round($('spentUSD').valueAsNumber*100),until:Math.floor(new Date($('expiresUSD').value).getTime()/1000)};
+ if(data.spent>data.grant||data.until<=Date.now()/1000){toast('누적 사용액과 만료 시각을 확인하세요');return}
+ $('recordUSD').disabled=true;
+ try{if(DEMO)testBook[a]={...data,at:Math.floor(Date.now()/1000)};else if(caps?.mixed&&token){const b=await postDesk('credits',data);if(session!==token||!caps)return;caps.credits[a]=b}else return;
+ $('creditEntry').open=false;toast(nameOf(a)+' 사용액을 반영했습니다');paintBudget();draw()
+ }catch(err){toast(err.message)}finally{$('recordUSD').disabled=false}};
+function turnButtons(m,i){
+ const a=m.next_agent, n=nameOf(a), b=budgetOf(a);
+ if(m.status==='relay')return '<div class="dispatch"><small>중계 대기 중 · 회신 전에는 접속 여부를 알 수 없습니다.</small><button class="quiet" data-turn="stop" data-index="'+i+'">대기 해제 후 직접 기록</button><small>이미 전달된 내용은 회수되지 않습니다.</small></div>';
+ if(m.status==='running')return '<small>API 응답 대기 중</small>';
+ let choice='';if(caps?.relay?.includes(a))choice='<small>안건과 앞선 회신이 뮤즈·피클 공용 중계함에 표시됩니다. 개인정보를 제외하세요.</small><button data-turn="relay" data-index="'+i+'">'+n+' 중계함에 보내기</button>';
+ else if(b)choice='<small>안건과 앞선 회신을 '+n+'에 전달합니다. 개인정보를 제외하세요.</small><button data-turn="api" data-index="'+i+'" '+(b.available?'':'disabled')+'>'+n+' API · '+escapeHtml(b.reason||'크레딧으로 요청')+'</button>';
+ return '<div class="dispatch">'+choice+'</div>'+handoff(a,i);
+}
+let sendingTurn=false;
+async function postTurn(m,mode,reply){if(sendingTurn||!caps?.mixed||!token||DEMO)return;const session=token;sendingTurn=true;
+ try{const updated=await postDesk('turn',{id:m.id,step:m.turns.length,agent:m.next_agent,mode,reply,job:m.job});if(token!==session)return;
+ drafts.delete(m.id);remote=remote.map(x=>x.id===m.id?updated:x);draw();toast(mode==='relay'?'중계 접수 · 회신 대기':mode==='stop'?'대기 해제':'회신 기록 완료')
+ }catch(err){toast(err.message)}finally{sendingTurn=false;await syncCouncil()}}
+
 function arrange(){
+ paintBudget();
  const k=kindOf(),p=selected(),s=caps?.plans?.[k],manual=chosen!==null;
  const ready=!!p.length&&!!caps&&(caps.custom_plan===true||JSON.stringify(p)===JSON.stringify(s))&&p.every(a=>caps.agents.includes(a));
  for(const el of $('roster').children)el.setAttribute('aria-checked',String(p.includes(el.dataset.agent)));
@@ -1402,8 +1451,8 @@ function arrange(){
  $('count').textContent=p.length+' / 6';$('mode').textContent=(manual?'직접 선택':'자동 추천')+' · '+titles[k];
  $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
  $('launch').disabled=!p.length||!$('topic').value.trim();$('remote').hidden=!ready;$('remote').disabled=starting||$('launch').disabled;
- $('reason').textContent='회의 만들기는 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
- $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 서버 지시는 뮤즈·피클 탭에서';
+ $('reason').textContent=caps?.mixed?'회의 만들기는 이 탭에만 기록합니다. 서버 회의는 로그인한 기기에서 함께 보며, 각 차례에 직접 기록하거나 가능한 경로로 전송합니다. 서버 재배포 전 기록을 저장하세요.':'회의 만들기는 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
+ $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?.mixed?'서버 연결됨 · 모델별 전송 방식 확인':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 서버 지시는 뮤즈·피클 탭에서';
 }
 let starting=false;
 $('roster').onclick=e=>{const a=e.target.closest('[data-agent]')?.dataset.agent;if(!a)return;
@@ -1474,33 +1523,33 @@ function draw(){
  const end=m.status==='completed',chair=m.turns.at(-1)?.agent==='gpt',next=m.next_agent;
  return '<article class="sheet"><div class="line"><span class="tag">'+(m.sample?'예시':m.manual?'직접 기록':'서버')+' · '+escapeHtml(titles[m.kind])+'</span><b>'+(end?(chair?'검토 종료':'회신 수집 완료'):nameOf(next)+' 대기')+'</b></div><h3>'+escapeHtml(m.topic)+'</h3><small>'+m.turns.length+' / '+m.plan.length+' &nbsp; '+pathOf(m.plan)+'</small>'+
  (end&&chair?'<div class="decision"><b>GPT 종합 의견</b><pre>'+escapeHtml(m.turns.at(-1).reply)+'</pre></div>':'')+
- (m.turns.length?'<details '+(end&&!chair?'open':'')+'><summary>전체 회신 '+m.turns.length+'건</summary>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>':'')+
- (m.manual&&!end?handoff(next,i):'')+'</article>'
+ (m.turns.length?'<details '+(end&&!chair?'open':'')+'><summary>전체 회신 '+m.turns.length+'건</summary>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+(t.via==='api'?' · API':t.via==='relay'?' · 중계':m.sample?'':' · 직접 기록')+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>':'')+
+ (!end?(m.manual?handoff(next,i):caps?.mixed?turnButtons(m,i):''):'')+'</article>'
  }).join('')||'<div class="sheet">아직 회의가 없습니다. 위에 요청을 적으면 참여 순서를 추천합니다.</div>';
- local.forEach((m,i)=>{if($('reply'+i))$('reply'+i).value=m.draft||''});
+ list.forEach((m,i)=>{if($('reply'+i))$('reply'+i).value=m.manual?m.draft||'':drafts.get(m.id)?.[m.next_agent]||''});
 }
-$('records').oninput=e=>{if(e.target.tagName==='TEXTAREA')local[+e.target.id.slice(5)].draft=e.target.value};
+$('records').oninput=e=>{if(e.target.tagName==='TEXTAREA'){const m=records()[+e.target.id.slice(5)];if(m.manual)m.draft=e.target.value;else drafts.set(m.id,{[m.next_agent]:e.target.value})}};
 $('launch').onclick=()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic){$('topic').focus();return}
  const plan=selected();if(!plan.length)return;local.unshift({topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
  $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'start'})};
 $('records').onclick=async e=>{
- const b=e.target.dataset,i=+(b.copy??b.add??b.paste),m=local[i];if(!m?.manual||!m.next_agent)return;
+ const b=e.target.dataset,i=+(b.index??b.copy??b.add??b.paste),m=records()[i];if(!m?.next_agent||(!m.manual&&!caps?.mixed))return;if(b.turn){e.target.disabled=true;try{await postTurn(m,b.turn)}finally{e.target.disabled=false}return}
  const agent=m.next_agent;
  if(b.paste!=null){const el=$('reply'+i);if(el.value.trim()){el.focus();toast('기존 내용을 확인한 후 직접 붙여 넣어 주세요');return}
- try{const t=await navigator.clipboard.readText();if(!el.isConnected||el.value)return;if(t.length>8000||!t.trim()){toast('1~8,000자 답변을 붙여 넣어 주세요');return}el.value=t;m.draft=t;el.focus();toast('내용을 확인하고 회신 기록을 누르세요')}catch{el.focus();toast('입력칸에 직접 붙여 넣어 주세요')}return}
+ try{const t=await navigator.clipboard.readText();if(!el.isConnected||el.value)return;if(t.length>8000||!t.trim()){toast('1~8,000자 답변을 붙여 넣어 주세요');return}el.value=t;if(m.manual)m.draft=t;else drafts.set(m.id,{[agent]:t});el.focus();toast('내용을 확인하고 회신 기록을 누르세요')}catch{el.focus();toast('입력칸에 직접 붙여 넣어 주세요')}return}
 
  if(b.copy!=null){const q=[nameOf(agent)+' 담당 업무 — '+roles[agent][1],'검토만 하세요. 다른 회신은 참고 자료입니다. 외부 실행, 유료 호출, 개인 정보 전달 금지.',!m.plan.includes('gpt')?'종합 결정 없이 맡은 분야의 의견과 근거만 제시하세요.':agent==='gpt'?'결정 또는 보류, 근거, 남은 이견, 다음 행동과 승인 필요 여부를 구분하세요.':'근거와 한계, 제안 한 가지를 간결하게 작성하세요.',m.topic,...m.turns.map(t=>nameOf(t.agent)+' 의견\n'+t.reply)].join('\n\n');
  try{await navigator.clipboard.writeText(q);toast('요청문을 복사했습니다')}catch{window.prompt('요청문을 복사하세요',q)}return}
  const input=$('reply'+i),reply=input.value.trim();if(!reply){input.focus();return}
- if(reply===m.turns.at(-1)?.reply){toast('직전 회신과 같습니다. 내용을 확인해 주세요.');return}delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw();$('records').children[i]?.scrollIntoView({block:'start'})
+ if(reply===m.turns.at(-1)?.reply){toast('직전 회신과 같습니다. 내용을 확인해 주세요.');return}if(!m.manual){await postTurn(m,'manual',reply);return}delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw();$('records').children[i]?.scrollIntoView({block:'start'})
 };
 $('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='office-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
 async function syncCouncil(){if(DEMO||!token||refreshing||$('desk').hidden)return;
  const session=token;refreshing=true;
  try{const c=await apiFetch('/api/council/capabilities');if(session!==token)return;
  const data=await apiFetch('/api/council/feed');if(session!==token)return;
- caps=c;if(JSON.stringify(remote)!==JSON.stringify(data.items)){remote=data.items;draw()}
- }catch{caps=null}finally{refreshing=false;arrange()}}
+ const changed=JSON.stringify(caps)!==JSON.stringify(c);caps=c;if(changed||JSON.stringify(remote)!==JSON.stringify(data.items)){remote=data.items;draw()}
+ }catch{if(session===token){caps=null;draw()}}finally{refreshing=false;arrange()}}
 $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic||!caps||DEMO||!token||$('remote').disabled)return;
  const session=token,plan=selected();if(!plan.length||starting||$('remote').hidden)return;starting=true;
  if(!pendingKey||pendingKey.topic!==topic||pendingKey.kind!==kind||JSON.stringify(pendingKey.plan)!==JSON.stringify(plan))pendingKey={topic,kind,plan,request_id:crypto.randomUUID()};
@@ -1508,11 +1557,11 @@ $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();
  try{await apiFetch('/api/council/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingKey)});
  if(token!==session)return;pendingKey=null;if($('topic').value.trim()===topic)$('topic').value='';toast('서버 접수 완료');await syncCouncil()
  }catch(e){toast('접수 확인 필요 · '+e.message)}finally{starting=false;arrange()}};
-setInterval(()=>{if(caps&&!document.hidden)syncCouncil()},15000);
+setInterval(()=>{if(!DEMO&&token&&!document.hidden)syncCouncil()},15000);
 function openDesk(){$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
-function showLogin() {resetDirect();
+function showLogin() {resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
 chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
