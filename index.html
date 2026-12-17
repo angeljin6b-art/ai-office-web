@@ -708,7 +708,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
 <div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
 <div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
-<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label>누적 사용액 ($)<input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
+<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label>누적 사용액 ($)<input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
@@ -1420,19 +1420,24 @@ function paintBudget(){
  const u=b.spent+(b.estimate||0)+(b.hold||0),limit=b.grant,ratio=Math.floor(u*10000/limit)/100,stop=u*100>=limit*95;
  const why=stop?'95% 도달':Date.now()>=b.until*1000?'기간 만료':DEMO?'연습용':b.reason||'호출 가능';
  if(stop)warning.push(n+' 사용률 '+ratio+'% · 새 API 호출 중지');
- return '<div class="'+(stop?'warn':'')+'"><div class="cap"><b>'+n+' <strong>'+ratio+'%</strong></b><span data-line>'+escapeHtml(why)+'</span></div><progress aria-label="'+n+' 사용률" max="100" value="'+Math.min(100,ratio)+'"></progress><small>'+dollars(u)+' / '+dollars(limit)+' 사용 · 남음 '+dollars(Math.max(0,limit-u))+' · 중지선 '+dollars(Math.ceil(limit*95/100))+'</small><small>직접 입력 '+dollars(b.spent)+(b.estimate?' + 추산 '+dollars(b.estimate):'')+(b.hold?' + 확보 '+dollars(b.hold):'')+' · '+new Date(b.at*1000).toLocaleString('ko-KR')+'</small></div>';
+ return '<div class="'+(stop?'warn':'')+'"><div class="cap"><b>'+n+' <strong>'+ratio+'%</strong></b><span data-line>'+escapeHtml(why)+'</span></div><progress aria-label="'+n+' 사용률" max="100" value="'+Math.min(100,ratio)+'"></progress><small>'+dollars(u)+' / '+dollars(limit)+' 사용 · 남음 '+dollars(Math.max(0,limit-u))+' · 중지선 '+dollars(Math.ceil(limit*95/100))+'</small><small>반영액 '+dollars(b.spent)+(b.estimate?' + 추산 '+dollars(b.estimate):'')+(b.hold?' + 확보 '+dollars(b.hold):'')+' · '+new Date(b.at*1000).toLocaleString('ko-KR')+'</small></div>';
  }).join('');
  if(lastMeter!==html){$('meters').innerHTML=html;lastMeter=html}
  const msg=warning.join(' / ');if($('warning').textContent!==msg){$('warning').textContent=msg;if(msg)toast(msg,6000)}
- $('bookNote').textContent=DEMO?'이 탭에서만 계산합니다. 실제 API 요청이나 서버 저장은 없습니다.':caps?.mixed?'콘솔에서 확인한 수치를 입력하세요. 로그인한 계정의 서버 임시 기록이며 재배포 시 초기화됩니다.':'서버 연결을 확인하는 동안 입력과 API 요청이 잠깁니다.';
+ $('bookNote').textContent=DEMO?'이 탭에서만 계산합니다. 실제 API 요청이나 서버 저장은 없습니다.':caps?.mixed?'콘솔에서 사용액을 확인하고 반영하면 15분간 요청할 수 있습니다. 서버 재시작 시 기록이 초기화됩니다.':'서버 연결을 확인하는 동안 입력과 API 요청이 잠깁니다.';
  $('ledger').hidden=!DEMO&&!caps?.mixed;
 }
-function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';$('spentUSD').value=b?.grant?(b.spent/100).toFixed(2):'';
+function creditFloor(b){return !DEMO&&b?.grant&&!b.uncertain&&!b.hold&&b.until*1000>Date.now()?b.spent+(b.estimate||0):0}
+function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';const floor=creditFloor(b);
+ $('spentUSD').value=b?.grant&&(DEMO||(!b.uncertain&&!b.hold&&b.until*1000>Date.now()))?(Math.max(floor,b.spent)/100).toFixed(2):'';
+ $('floorHint').textContent=floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+'를 사용액으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
  if(!b?.until&&!DEMO){$('expiresUSD').value='';return}const d=new Date((b?.until||Math.floor(Date.now()/1000)+86400)*1000);$('expiresUSD').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 $('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
 const postDesk=(route,body)=>apiFetch('/api/council/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 $('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,session=token;
  const data={agent:a,grant:Math.round($('grantUSD').valueAsNumber*100),spent:Math.round($('spentUSD').valueAsNumber*100),until:Math.floor(new Date($('expiresUSD').value).getTime()/1000)};
+ const previous=budgetOf(a);
+ if(previous?.grant===data.grant&&previous.until===data.until)data.spent=Math.max(data.spent,creditFloor(previous));
  if(data.spent>data.grant||data.until<=Date.now()/1000){toast('누적 사용액과 만료 시각을 확인하세요');return}
  $('recordUSD').disabled=true;
  try{if(DEMO)testBook[a]={...data,at:Math.floor(Date.now()/1000)};else if(caps?.mixed&&token){const b=await postDesk('credits',data);if(session!==token||!caps)return;caps.credits[a]=b}else return;
