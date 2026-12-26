@@ -676,7 +676,16 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <style>
 #budget{grid-column:1/-1;min-width:0;margin:0 0 12px;border:1px solid #304359;border-radius:17px;padding:14px 16px;background:#131f30;color:#e6eef8}#budget .cap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}#budget small{display:block;color:#abc0d6;line-height:1.55;font-size:12px}#budget .meters{display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}#budget progress{height:7px;width:100%;display:block;accent-color:#68e2c1;margin:7px 0;border:none;border-radius:8px;overflow:hidden;background:#38475e}#budget progress::-webkit-progress-bar{background:#38475e}#budget progress::-webkit-progress-value{background:#6de4c4}#budget .warn progress::-webkit-progress-value{background:#ff996d}#budget .warn strong,#warning{color:#ffb389}#warning{font-weight:650;line-height:1.6}#warning:empty{display:none}#budget summary{font-size:14px;color:#94cbff;cursor:pointer;padding:12px 0 2px}#budget form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:14px 0}#budget label{font-size:13px;min-width:0}#budget :is(input,select){margin-top:6px;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px;border:1px solid #435873;border-radius:9px;background:#0c1523;color:#f2f7ff;color-scheme:dark}#budget a{display:inline-block;padding:8px 16px 8px 0;color:#9eccfc;font-size:14px}.dispatch{margin:12px 0;display:grid;gap:8px}#budget [data-line]{font-size:13px;font-weight:500;color:#bed2e5}#budget strong{font-size:14px}#budget b{font-size:15px}#budget .warn [data-line]{color:#ffc299}@media(max-width:820px){#budget form{grid-template-columns:1fr 1fr}#budget form>:nth-child(4),#budget form button{grid-column:1/-1}}@media(max-width:650px){#budget .meters{grid-template-columns:1fr}#budget{padding:12px}#budget form label:first-child{grid-column:1/-1}}
 </style>
-<style>.member em{grid-column:1/-1;font-size:11px;color:#a4cadc;font-style:normal;line-height:1.6}.member em[data-ready=yes]{color:#86e6ca}#relayChoice{display:flex;align-items:flex-start;gap:10px;line-height:1.55;font-size:13px;padding:12px;border-radius:12px;border:1px solid #33465b;margin:14px 0;color:#d4e7f4;cursor:pointer}#relayChoice input{flex:0 0 18px;height:18px;accent-color:#86e6ca}#relayChoice small{display:block;font-size:12px;line-height:1.5;margin-top:4px}#budget,#records article{scroll-margin-top:130px}#budget summary{min-height:42px}#budget summary::marker{color:#95cdfc}</style></head>
+<style>.member em{grid-column:1/-1;font-size:11px;color:#a4cadc;font-style:normal;line-height:1.6}.member em[data-ready=yes]{color:#86e6ca}#relayChoice{display:flex;align-items:flex-start;gap:10px;line-height:1.55;font-size:13px;padding:12px;border-radius:12px;border:1px solid #33465b;margin:14px 0;color:#d4e7f4;cursor:pointer}#relayChoice input{flex:0 0 18px;height:18px;accent-color:#86e6ca}#relayChoice small{display:block;font-size:12px;line-height:1.5;margin-top:4px}#budget,#records article{scroll-margin-top:130px}#budget summary{min-height:42px}#budget summary::marker{color:#95cdfc}</style><style>
+#archiveBox,.gemReview{border:1px solid #33495d;border-radius:14px;padding:12px 14px;margin:12px 0;background:#121f2e;line-height:1.6;overflow-wrap:anywhere;color:#d8e6f6}
+#archiveBox summary,.gemReview summary{cursor:pointer;color:#9aefda;font-weight:650;font-size:14px;padding:5px 0}
+#archiveBox small,.gemReview small,#creditTime{display:block;color:#acc3db;font-size:12px;line-height:1.65}
+#archiveSearch{width:100%;padding:11px;font-size:16px;border:1px solid #3c5063;border-radius:10px;background:#0d1724;color:#effaff;margin:9px 0}
+#archiveBox .line{flex-wrap:wrap;gap:6px}.savedRow{border-top:1px solid #344558;padding:8px 0}.savedRow pre,.gemReview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;font:inherit;font-size:14px}
+#archiveItems{max-height:60vh;overflow:auto}.gemReview button{margin:7px 0;max-width:100%;white-space:normal}
+#gemInfo{color:#b8cdf5;line-height:1.6;font-size:13px;padding:7px 0}
+#desk #balanceMode{min-height:38px;padding:6px;font-size:14px;width:100%;margin-top:8px}#creditTime{padding:4px 0}
+</style></head>
 <body>
   <header class="app-header">
     <div class="header-row">
@@ -708,7 +717,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
 <div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
 <div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
-<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label>누적 사용액 ($)<input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
+<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><small id="creditTime"></small><div id="gemInfo" hidden></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><select id="balanceMode" aria-label="금액 입력 방식"><option value="spent">누적 사용액으로 입력</option><option value="left">남은 지급 잔액으로 입력</option></select><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label><span id="amountLabel">누적 사용액 ($)</span><input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
@@ -717,7 +726,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <div class="path" aria-live="polite"><b id="mode"></b><div id="route"></div></div>
 <label id="relayChoice" hidden><input type="checkbox" id="autoRelay"><span><b id="relayText"></b><small>서버 회의를 시작하면 안건과 앞선 중계 답변이 뮤즈·피클 공용 중계함에 전달됩니다. 개인정보는 제외하세요. 이 탭에서만 진행하며 API는 호출하지 않습니다.</small></span></label><div class="line actions"><button id="launch">직접 기록 시작</button><button id="remote" hidden>서버 회의 시작</button></div><small id="reason"></small>
 </div>
-<div class="history"><div class="line"><h2>요청과 결정</h2><button class="quiet" id="save">기록 저장 ↓</button></div><div id="records"></div>
+<div class="history"><div class="line"><h2>요청과 결정</h2><button class="quiet" id="save">기록 저장 ↓</button></div><details id="archiveBox"><summary>회의 보관함 · 검색과 복원</summary><small id="archiveStatus" role="status"></small><small>읽기 전용입니다. 이 기기의 브라우저 데이터 삭제 또는 서버 보안 키 변경에 대비해 파일로 백업하세요. 내려받은 JSON은 암호화되지 않습니다.</small><input type="search" placeholder="안건이나 회신 검색" aria-label="보관함 검색" id="archiveSearch" maxlength="120"><div class="line"><button id="archiveImport" class="quiet">파일 불러오기</button><button id="archiveExport" class="quiet">보관함 저장 ↓</button></div><input hidden type="file" id="archiveFile" accept=".json,application/json"><div id="archiveItems"></div></details><div id="records"></div>
 <details class="guide sheet"><summary>회의 운영과 기록 보관</summary>직접 기록은 이 탭에서만 유지됩니다. 새로고침이나 로그아웃 전 기록을 저장하세요. 참여 변경은 새 안건에만 적용됩니다. GPT를 제외하면 종합 결정 없이 회신만 모읍니다. 요청문을 다른 모델에 전달하기 전에 개인정보를 제거하세요. 유료 호출과 외부 실행은 별도 확인이 필요합니다.</details></div></div></section><main class="timeline hidden" id="timeline">
     <div class="conn hidden" id="conn-banner">
       <span>릴레이 서버 연결이 지연되고 있어요. 무료 서버가 잠들었다 깨어나는 중일 수 있어요.</span>
@@ -1414,6 +1423,9 @@ const dollars=n=>'$'+(n/100).toFixed(2);
 const budgetOf=a=>DEMO?testBook[a]:caps?.credits?.[a];
 function paintBudget(){
  const warning=[];
+ const g=caps?.gemini;$('gemInfo').hidden=!g?.configured;
+ if(g?.configured)$('gemInfo').textContent='Gemini 3.1 Flash-Lite · 무료 프로젝트 · 이 서버 24시간 요청 '+g.count+'건 / 자체 중지선 '+g.stop+'건 · 서버 재시작 시 초기화';
+ $('creditTime').textContent=DEMO?'':['gpt','claude'].map(a=>{const b=budgetOf(a);if(!b?.grant)return '';const s=Math.min(b.at+900,b.until-120)-Date.now()/1000;return nameOf(a)+' '+(s<=0?'잔액 재확인 필요':b.available?Math.ceil(s/60)+'분 내 재확인':'잠금')}).filter(Boolean).join('  ·  ');
  const html=['gpt','claude'].map(a=>{
  const b=budgetOf(a),n=nameOf(a);
  if(!b?.grant)return '<div><div class="cap"><b>'+n+'</b><span data-line>잔액 미확인 · 호출 잠금</span></div><progress aria-label="'+n+' 사용률 미확인" max="100" value="0"></progress></div>';
@@ -1428,14 +1440,16 @@ function paintBudget(){
  $('ledger').hidden=!DEMO&&!caps?.mixed;
 }
 function creditFloor(b){return !DEMO&&b?.grant&&!b.uncertain&&!b.hold&&b.until*1000>Date.now()?b.spent+(b.estimate||0):0}
-function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';const floor=creditFloor(b);
+function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';const floor=creditFloor(b),left=$('balanceMode').value==='left';$('amountLabel').textContent=left?'남은 지급 잔액 ($)':'누적 사용액 ($)';
  $('spentUSD').value=b?.grant&&(DEMO||(!b.uncertain&&!b.hold&&b.until*1000>Date.now()))?(Math.max(floor,b.spent)/100).toFixed(2):'';
- $('floorHint').textContent=floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+'를 사용액으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
+ if(left)$('spentUSD').value='';$('floorHint').textContent=left?'해당 구독 지급분의 남은 금액만 입력하세요. 지급액에서 잔액을 빼고 기존 사용 추산액과 비교해 큰 값을 적용합니다.':floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+' 이상으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
  if(!b?.until&&!DEMO){$('expiresUSD').value='';return}const d=new Date((b?.until||Math.floor(Date.now()/1000)+86400)*1000);$('expiresUSD').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
-$('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
+$('balanceMode').onchange=$('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
 const postDesk=(route,body)=>apiFetch('/api/council/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 $('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,session=token;
  const data={agent:a,grant:Math.round($('grantUSD').valueAsNumber*100),spent:Math.round($('spentUSD').valueAsNumber*100),until:Math.floor(new Date($('expiresUSD').value).getTime()/1000)};
+ if($('balanceMode').value==='left')data.spent=data.grant-data.spent;
+ if(!Number.isSafeInteger(data.spent)||data.spent<0){toast('지급액과 잔액을 확인하세요.');return}
  const previous=budgetOf(a);
  if(previous?.grant===data.grant&&previous.until===data.until)data.spent=Math.max(data.spent,creditFloor(previous));
  if(data.spent>data.grant||data.until<=Date.now()/1000){toast('누적 사용액과 만료 시각을 확인하세요');return}
@@ -1447,6 +1461,7 @@ function turnButtons(m,i){
  const a=m.next_agent, n=nameOf(a), b=budgetOf(a);
  if(m.status==='relay')return '<div class="dispatch"><small>중계 대기 중 · 회신 전에는 접속 여부를 알 수 없습니다.</small><button class="quiet" data-turn="stop" data-index="'+i+'">대기 해제 후 직접 기록</button><small>이미 전달된 내용은 회수되지 않습니다.</small></div>';
  if(m.status==='running')return '<small>API 응답 대기 중</small>';
+ if(a==='gemini'&&caps?.gemini?.configured){const g=caps.gemini;return '<details class="gemReview"><summary>Gemini 무료 검토 · 보낼 내용 확인</summary><small>안건만 Google에 전송합니다. 이전 회신과 첨부물은 제외합니다. 무료 서비스는 학습과 사람의 검토에 쓰일 수 있습니다. 개인·기밀 정보가 없는 공개 안건만 보내세요. 실시간 검색은 사용하지 않습니다.</small><pre>'+escapeHtml(m.topic)+'</pre><button data-gem="'+i+'" '+(g.available?'':'disabled')+'>'+escapeHtml(g.reason||'공개 가능 확인 후 Gemini에 보내기')+'</button></details>'+handoff(a,i)}
  let choice='';if(caps?.relay?.includes(a))choice='<small>안건과 앞선 회신이 뮤즈·피클 공용 중계함에 표시됩니다. 개인정보를 제외하세요.</small><button data-turn="relay" data-index="'+i+'">'+n+' 중계함에 보내기</button>';
  else if(b)choice='<small>안건과 앞선 회신을 '+n+'에 전달합니다. 개인정보를 제외하세요.</small><button data-turn="api" data-index="'+i+'" '+(b.available?'':'disabled')+'>'+n+' API · '+escapeHtml(b.reason||'크레딧으로 요청')+'</button>';
  return '<div class="dispatch">'+choice+'</div>'+handoff(a,i);
@@ -1461,8 +1476,8 @@ function arrange(){
  paintBudget();
  const k=kindOf(),p=selected(),s=caps?.plans?.[k],manual=chosen!==null;
  const ready=!!p.length&&!!caps&&(caps.custom_plan===true||JSON.stringify(p)===JSON.stringify(s))&&p.every(a=>caps.agents.includes(a));
- for(const el of $('roster').children){const a=el.dataset.agent;el.setAttribute('aria-checked',String(p.includes(a)));const badge=el.querySelector('em');const relay=caps?.relay?.includes(a),api=caps?.credits?.[a]?.available;
- const label=relay?'중계함 사용 가능':api?'API 요청 가능':caps?.credits?.[a]?'API 잠금 · 직접 기록':a==='pickle'&&caps?.mixed?'중계 꺼짐 · 직접 기록':'직접 기록';
+ for(const el of $('roster').children){const a=el.dataset.agent;el.setAttribute('aria-checked',String(p.includes(a)));const badge=el.querySelector('em');const relay=caps?.relay?.includes(a),api=a==='gemini'?caps?.gemini?.available:caps?.credits?.[a]?.available;
+ const label=relay?'중계함 사용 가능':api?(a==='gemini'?'무료 API · 공개 안건만':'API 요청 가능'):a==='gemini'&&caps?.gemini?.configured?'무료 요청 대기':caps?.credits?.[a]?'API 잠금 · 직접 기록':a==='pickle'&&caps?.mixed?'중계 꺼짐 · 직접 기록':'직접 기록';
  if(badge.textContent!==label)badge.textContent=label;badge.dataset.ready=(relay||api)?'yes':'no'}
  const chain=prefixOf(p);$('relayChoice').hidden=!ready||!chain.length;
  const chainText=pathOf(chain)+' 자동 전달';if($('relayText').textContent!==chainText||!ready){$('autoRelay').checked=false;$('relayText').textContent=chainText}
@@ -1470,7 +1485,7 @@ function arrange(){
  $('count').textContent=p.length+' / 6';$('mode').textContent=(manual?'직접 선택':'자동 추천')+' · '+titles[k];
  $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
  $('launch').disabled=!p.length||!$('topic').value.trim();$('remote').hidden=!ready;$('remote').disabled=starting||$('launch').disabled;
- $('reason').textContent=caps?.mixed?'직접 기록은 이 탭에만 기록합니다. 서버 회의는 로그인한 기기에서 함께 보며, 각 차례에 직접 기록하거나 가능한 경로로 전송합니다. 서버 재배포 전 기록을 저장하세요.':'직접 기록은 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
+ $('reason').textContent=caps?.mixed?'서버 회의는 로그인한 기기에서 함께 볼 수 있습니다. 보관함에는 이 브라우저에서 본 회의와 직접 기록을 저장합니다.':'직접 기록은 요청문을 복사하고 회신을 직접 기록하는 방식입니다. 이 탭을 닫기 전에 저장하세요.'+(ready?' 서버 회의는 선택한 모델에 순서대로 전달됩니다.':caps?' 현재 조합으로는 서버 전송을 지원하지 않습니다.':'');
  $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?.mixed?'서버 연결됨 · 모델별 전송 방식 확인':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'자동 회의 미연결 · 서버 지시는 뮤즈·피클 탭에서';
 }
 let starting=false;
@@ -1530,14 +1545,101 @@ function view(on){const direct=on==='direct',board=on===true;
 }
 $('board').onclick=()=>view(true);$('chat').onclick=()=>view('direct');$('relayTab').onclick=()=>view(false);
 $('topic').oninput=$('kind').onchange=arrange;
+
+// Account-bound, encrypted snapshots. Never restore jobs, pending sends, credentials or drafts.
+let vault=null,archived=[],archiveBusy=false,archiveDirty=false,archiveWarning='';
+function validateSnapshot(m){
+ const ok=s=>typeof s==='string'&&s.trim().length>0;
+ if(!m||!ok(m.topic)||m.topic.length>2000||!Object.hasOwn(titles,m.kind)||!Array.isArray(m.plan)||!m.plan.length||m.plan.length>6||m.plan.some(a=>!Object.hasOwn(roles,a))||new Set(m.plan).size!==m.plan.length||!Array.isArray(m.turns)||m.turns.length>m.plan.length)throw Error('format');
+ const turns=m.turns.map((t,i)=>{
+ if(!t||t.agent!==m.plan[i]||!ok(t.reply)||t.reply.length>8000)throw Error('reply');
+ return {agent:t.agent,reply:t.reply,via:['api','relay'].includes(t.via)?t.via:'manual'}});
+ const id=typeof m.id==='string'&&/^[a-z0-9_-]{8,72}$/i.test(m.id)?m.id:'';
+ return {id,topic:m.topic,kind:m.kind,plan:m.plan,turns,status:turns.length===m.plan.length?'completed':'waiting',created_at:typeof m.created_at==='string'&&Number.isFinite(Date.parse(m.created_at))?new Date(m.created_at).toISOString():null}
+}
+function packBytes(bytes){let s='';for(let i=0;i<bytes.length;i+=4096)s+=String.fromCharCode(...bytes.subarray(i,i+4096));return btoa(s)}
+const unpackBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function openVault(){
+ if(!token||DEMO||!crypto.subtle)return;
+ const session=token;
+ try{
+ const res=await apiFetch('/api/council/archive-key');if(token!==session)return;
+ const bytes=unpackBytes(res.key),key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
+ const prefix='office.v1.'+packBytes(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).slice(0,22)+'.';
+ if(token!==session)return;
+ const found=[];let errors=0;
+ for(const slot of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+ try{const blob=unpackBytes(localStorage.getItem(slot)),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:new TextEncoder().encode(slot)},key,blob.slice(12));
+ const item=validateSnapshot(JSON.parse(new TextDecoder().decode(raw)));found.push(item)}
+ catch{errors++}}
+ if(token!==session)return;
+ vault={key,prefix,cache:new Map(found.map(x=>[x.id,JSON.stringify(x)]))};archived=found;
+ archiveWarning=errors?'복호화 실패 '+errors+'건 · 원본 파일을 확인하세요.':'';
+ updateArchive();queueArchive()
+ }catch{if(token===session){archiveWarning='자동 보관 불가 · 기록 저장으로 백업하세요.';updateArchive()}}
+}
+async function queueArchive(){
+ if(!vault||!token||DEMO)return;
+ archiveDirty=true;if(archiveBusy)return;archiveBusy=true;
+ try{while(archiveDirty&&vault){
+ archiveDirty=false;const v=vault;
+ for(const m of records()){
+ if(m.sample||!m.id)continue;
+ const item=validateSnapshot(m),json=JSON.stringify(item);
+ if(v.cache.get(item.id)===json)continue;
+ const slot=v.prefix+item.id,iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},v.key,new TextEncoder().encode(json)));
+ if(v!==vault)break;
+ localStorage.setItem(slot,packBytes(new Uint8Array([...iv,...cipher])));
+ v.cache.set(item.id,json);
+ archived=[item,...archived.filter(x=>x.id!==item.id)];
+ }
+ updateArchive()
+ }}catch{archiveWarning='자동 보관 실패 · 기록 저장으로 백업하세요.';updateArchive()}finally{archiveBusy=false}
+}
+function updateArchive(){
+ $('archiveStatus').textContent=archiveWarning||(vault?'이 브라우저에 암호화 보관 · '+archived.length+'건':DEMO?'이 탭에서만 열람 · 자동 저장 안 함':'계정별 보관함 확인 중');
+ if(!$('archiveBox').open)return;
+ const q=$('archiveSearch').value.trim().toLowerCase();
+ const matches=archived.filter(m=>!q||[m.topic,...m.turns.map(t=>t.reply)].join(' ').toLowerCase().includes(q));
+ $('archiveItems').innerHTML=matches.slice().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).map(m=>'<details class="savedRow"><summary>'+escapeHtml(m.topic)+'</summary><small>'+escapeHtml(m.created_at?new Date(m.created_at).toLocaleString('ko-KR'):'날짜 미상')+' · '+m.turns.length+'/'+m.plan.length+' · '+pathOf(m.plan)+'</small>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>').join('')||'<small>표시할 보관 기록이 없습니다.</small>';
+ $('archiveExport').disabled=!archived.length
+}
+$('archiveBox').ontoggle=updateArchive;$('archiveSearch').oninput=updateArchive;
+$('archiveImport').onclick=()=>$('archiveFile').click();
+$('archiveFile').onchange=async e=>{
+ const file=e.target.files[0],session=token,v=vault;e.target.value='';if(!file)return;
+ try{if(file.size>6000000||(!DEMO&&!v))throw Error();
+ const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+ if(!Array.isArray(data)||data.length>500||!data.length)throw Error();
+ const list=data.map(validateSnapshot);if(token!==session||vault!==v)return;
+ let n=0;
+ for(const m of list){
+ const fingerprint=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([m.topic,m.kind,m.plan,m.turns,m.created_at]))));
+ if(token!==session||vault!==v)return;
+ const id='import-'+Array.from(fingerprint,x=>x.toString(16).padStart(2,'0')).join('');
+ if(archived.some(x=>x.id===id||(m.id&&x.id===m.id&&JSON.stringify(x.turns)===JSON.stringify(m.turns)&&x.topic===m.topic)))continue;
+ m.id=id;
+ if(v){const slot=v.prefix+id,iv=crypto.getRandomValues(new Uint8Array(12)),json=JSON.stringify(m);
+ const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},v.key,new TextEncoder().encode(json)));
+ if(token!==session||vault!==v)return;
+ localStorage.setItem(slot,packBytes(new Uint8Array([...iv,...cipher])));v.cache.set(id,json)}
+ archived.unshift(m);n++
+ }
+ toast(n+'건을 보관함에 추가했습니다. 모델로 전송하지 않았습니다.')
+ }catch{toast('불러오기 실패 · 보관함 상태와 JSON 파일 형식, 저장 공간을 확인하세요.')}finally{updateArchive()}
+};
+function downloadOffice(data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='office-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+$('archiveExport').onclick=()=>downloadOffice(archived);
+
 function records(){return local.concat(remote)}
 const portals={gpt:'https://chatgpt.com/',muse:'https://muse.ai/',pickle:'pickle-desktop://',hark:'https://hark.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
 function handoff(a,i){
  const n=nameOf(a);
- return '<div class="transfer"><div class="handoff"><button data-copy="'+i+'" class="quiet">요청문 복사</button><a data-open="'+i+'" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div><small>요청문을 복사해 '+n+'에 붙여 넣고, 받은 답변만 아래에 기록하세요. '+(a==='pickle'?'Windows용 피클 앱을 엽니다. 모바일에서는 설치된 피클 앱으로 직접 전환하세요.':'열기만 하면 안건이 전달되지 않습니다.')+'</small><textarea id="reply'+i+'" aria-label="'+n+' 회신" placeholder="'+n+'의 답변을 붙여 넣으세요" maxlength="8000"></textarea><div class="line"><button class="quiet" data-paste="'+i+'">회신 붙여넣기</button><button data-add="'+i+'">회신 기록</button></div></div>'
+ return '<div class="transfer"><div class="handoff"><button data-copy="'+i+'" class="quiet">요청문 복사</button><a data-open="'+i+'" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div><small>'+(a==='gemini'?'Antigravity에서도 검토할 수 있습니다. 새 대화에 공개 가능한 안건만 붙여 넣고 검토 결과를 기록하세요.':'요청문을 복사해 '+n+'에 붙여 넣고, 받은 답변만 아래에 기록하세요.')+' '+(a==='pickle'?'Windows용 피클 앱을 엽니다. 모바일에서는 설치된 피클 앱으로 직접 전환하세요.':'열기만 하면 안건이 전달되지 않습니다.')+'</small><textarea id="reply'+i+'" aria-label="'+n+' 회신" placeholder="'+n+'의 답변을 붙여 넣으세요" maxlength="8000"></textarea><div class="line"><button class="quiet" data-paste="'+i+'">회신 붙여넣기</button><button data-add="'+i+'">회신 기록</button></div></div>'
 }
 function draw(){
- const list=records();$('save').hidden=!list.length;
+ queueArchive();const list=records();$('save').hidden=!list.length;
  $('records').innerHTML=list.map((m,i)=>{
  const end=m.status==='completed',chair=m.turns.at(-1)?.agent==='gpt',next=m.next_agent;
  return '<article class="sheet"><div class="line"><span class="tag">'+(m.sample?'예시':m.manual?'직접 기록':'서버')+' · '+escapeHtml(titles[m.kind])+'</span><b>'+(end?(chair?'검토 종료':'회신 수집 완료'):nameOf(next)+' 대기')+'</b></div><h3>'+escapeHtml(m.topic)+'</h3><small>'+m.turns.length+' / '+m.plan.length+' &nbsp; '+pathOf(m.plan)+'</small>'+
@@ -1549,20 +1651,24 @@ function draw(){
 }
 $('records').oninput=e=>{if(e.target.tagName==='TEXTAREA'){const m=records()[+e.target.id.slice(5)];if(m.manual)m.draft=e.target.value;else drafts.set(m.id,{[m.next_agent]:e.target.value})}};
 $('launch').onclick=()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic){$('topic').focus();return}
- const plan=selected();if(!plan.length)return;local.unshift({topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
+ const plan=selected();if(!plan.length)return;local.unshift({id:crypto.randomUUID(),created_at:new Date().toISOString(),topic,kind,manual:true,plan,turns:[],next_agent:plan[0],status:'waiting'});
  $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'start'})};
 $('records').onclick=async e=>{
- const b=e.target.dataset,i=+(b.index??b.copy??b.add??b.paste),m=records()[i];if(!m?.next_agent||(!m.manual&&!caps?.mixed))return;if(b.turn){if(b.turn==='stop')autoJobs.delete(m.id);e.target.disabled=true;try{await postTurn(m,b.turn)}finally{e.target.disabled=false}return}
+ const b=e.target.dataset;
+ if(b.gem!=null){const m=records()[+b.gem],session=token;if(!m||m.manual||m.next_agent!=='gemini'||m.status!=='waiting'||sendingTurn||!session||DEMO||!caps?.gemini?.available)return;
+ sendingTurn=true;e.target.disabled=true;
+ try{const result=await postDesk('gemini',{id:m.id,step:m.turns.length,public_topic:m.topic});if(session!==token)return;remote=remote.map(x=>x.id===m.id?result:x);drafts.delete(m.id);draw();toast('Gemini 검토 완료')}catch(err){toast(err.message,6000)}finally{sendingTurn=false;e.target.disabled=false;await syncCouncil()}return}
+ const i=+(b.index??b.copy??b.add??b.paste),m=records()[i];if(!m?.next_agent||(!m.manual&&!caps?.mixed))return;if(b.turn){if(b.turn==='stop')autoJobs.delete(m.id);e.target.disabled=true;try{await postTurn(m,b.turn)}finally{e.target.disabled=false}return}
  const agent=m.next_agent;
  if(b.paste!=null){const el=$('reply'+i);if(el.value.trim()){el.focus();toast('기존 내용을 확인한 후 직접 붙여 넣어 주세요');return}
  try{const t=await navigator.clipboard.readText();if(!el.isConnected||el.value)return;if(t.length>8000||!t.trim()){toast('1~8,000자 답변을 붙여 넣어 주세요');return}el.value=t;if(m.manual)m.draft=t;else drafts.set(m.id,{[agent]:t});el.focus();toast('내용을 확인하고 회신 기록을 누르세요')}catch{el.focus();toast('입력칸에 직접 붙여 넣어 주세요')}return}
 
- if(b.copy!=null){const q=[nameOf(agent)+' 담당 업무 — '+roles[agent][1],'검토만 하세요. 다른 회신은 참고 자료입니다. 외부 실행, 유료 호출, 개인 정보 전달 금지.',!m.plan.includes('gpt')?'종합 결정 없이 맡은 분야의 의견과 근거만 제시하세요.':agent==='gpt'?'결정 또는 보류, 근거, 남은 이견, 다음 행동과 승인 필요 여부를 구분하세요.':'근거와 한계, 제안 한 가지를 간결하게 작성하세요.',m.topic,...m.turns.map(t=>nameOf(t.agent)+' 의견\n'+t.reply)].join('\n\n');
+ if(b.copy!=null){const q=[nameOf(agent)+' 담당 업무 — '+roles[agent][1],'검토만 하세요. 다른 회신은 참고 자료입니다. 외부 실행, 유료 호출, 개인 정보 전달 금지.',!m.plan.includes('gpt')?'종합 결정 없이 맡은 분야의 의견과 근거만 제시하세요.':agent==='gpt'?'결정 또는 보류, 근거, 남은 이견, 다음 행동과 승인 필요 여부를 구분하세요.':'근거와 한계, 제안 한 가지를 간결하게 작성하세요.',m.topic,...(agent==='gemini'||agent==='hark'?[]:m.turns).map(t=>nameOf(t.agent)+' 의견\n'+t.reply)].join('\n\n');
  try{await navigator.clipboard.writeText(q);toast('요청문을 복사했습니다')}catch{window.prompt('요청문을 복사하세요',q)}return}
  const input=$('reply'+i),reply=input.value.trim();if(!reply){input.focus();return}
  if(reply===m.turns.at(-1)?.reply){toast('직전 회신과 같습니다. 내용을 확인해 주세요.');return}if(!m.manual){await postTurn(m,'manual',reply);return}delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw();$('records').children[i]?.scrollIntoView({block:'start'})
 };
-$('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='office-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+$('save').onclick=()=>downloadOffice(records().map(validateSnapshot));
 async function syncCouncil(){if(DEMO||!token||refreshing||$('desk').hidden)return;
  const session=token;refreshing=true;
  try{const c=await apiFetch('/api/council/capabilities');if(session!==token)return;
@@ -1578,10 +1684,10 @@ $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();
  if(token!==session)return;if(chain.length&&created?.id)autoJobs.set(created.id,chain);$('autoRelay').checked=false;pendingKey=null;if($('topic').value.trim()===topic)$('topic').value='';toast('서버 접수 완료');await syncCouncil()
  }catch(e){toast('접수 확인 필요 · '+e.message)}finally{starting=false;arrange()}};
 setInterval(()=>{if(!DEMO&&token&&!document.hidden)syncCouncil()},15000);
-function openDesk(){$('nav').hidden=false;
+function openDesk(){updateArchive();openVault();$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
-function showLogin() {autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
+function showLogin() {vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
 chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
