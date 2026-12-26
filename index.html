@@ -727,7 +727,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <label id="relayChoice" hidden><input type="checkbox" id="autoRelay"><span><b id="relayText"></b><small>서버 회의를 시작하면 안건과 앞선 중계 답변이 뮤즈·피클 공용 중계함에 전달됩니다. 개인정보는 제외하세요. 이 탭에서만 진행하며 API는 호출하지 않습니다.</small></span></label><div class="line actions"><button id="launch">직접 기록 시작</button><button id="remote" hidden>서버 회의 시작</button></div><small id="reason"></small>
 </div>
 <div class="history"><div class="line"><h2>요청과 결정</h2><button class="quiet" id="save">기록 저장 ↓</button></div><details id="archiveBox"><summary>회의 보관함 · 검색과 복원</summary><small id="archiveStatus" role="status"></small><small>읽기 전용입니다. 이 기기의 브라우저 데이터 삭제 또는 서버 보안 키 변경에 대비해 파일로 백업하세요. 내려받은 JSON은 암호화되지 않습니다.</small><input type="search" placeholder="안건이나 회신 검색" aria-label="보관함 검색" id="archiveSearch" maxlength="120"><div class="line"><button id="archiveImport" class="quiet">파일 불러오기</button><button id="archiveExport" class="quiet">보관함 저장 ↓</button></div><input hidden type="file" id="archiveFile" accept=".json,application/json"><div id="archiveItems"></div></details><div id="records"></div>
-<details class="guide sheet"><summary>회의 운영과 기록 보관</summary>직접 기록은 이 탭에서만 유지됩니다. 새로고침이나 로그아웃 전 기록을 저장하세요. 참여 변경은 새 안건에만 적용됩니다. GPT를 제외하면 종합 결정 없이 회신만 모읍니다. 요청문을 다른 모델에 전달하기 전에 개인정보를 제거하세요. 유료 호출과 외부 실행은 별도 확인이 필요합니다.</details></div></div></section><main class="timeline hidden" id="timeline">
+<details class="guide sheet"><summary>회의 운영과 기록 보관</summary>로그인하면 이 브라우저에서 본 회의와 기록한 회신이 암호화됩니다. 보관함에서 저장 상태를 확인하세요. 미리보기와 작성 중인 초안은 탭을 닫으면 사라집니다. 다른 기기에서 열려면 보관함을 파일로 저장해 옮기세요. 참여 변경은 새 안건에만 적용됩니다. GPT를 제외하면 종합 결정 없이 회신만 모읍니다. 요청문을 다른 모델에 전달하기 전에 개인정보를 제거하세요. 유료 호출과 외부 실행은 별도 확인이 필요합니다.</details></div></div></section><main class="timeline hidden" id="timeline">
     <div class="conn hidden" id="conn-banner">
       <span>릴레이 서버 연결이 지연되고 있어요. 무료 서버가 잠들었다 깨어나는 중일 수 있어요.</span>
       <button type="button" id="retry-btn">다시 시도</button>
@@ -1460,7 +1460,7 @@ $('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,se
 function turnButtons(m,i){
  const a=m.next_agent, n=nameOf(a), b=budgetOf(a);
  if(m.status==='relay')return '<div class="dispatch"><small>중계 대기 중 · 회신 전에는 접속 여부를 알 수 없습니다.</small><button class="quiet" data-turn="stop" data-index="'+i+'">대기 해제 후 직접 기록</button><small>이미 전달된 내용은 회수되지 않습니다.</small></div>';
- if(m.status==='running')return '<small>API 응답 대기 중</small>';
+ if(m.status==='running')return '<small>API 응답 대기 중 · 응답까지 45초 이상 걸릴 수 있습니다.</small>';
  if(a==='gemini'&&caps?.gemini?.configured){const g=caps.gemini;return '<details class="gemReview"><summary>Gemini 무료 검토 · 보낼 내용 확인</summary><small>안건만 Google에 전송합니다. 이전 회신과 첨부물은 제외합니다. 무료 서비스는 학습과 사람의 검토에 쓰일 수 있습니다. 개인·기밀 정보가 없는 공개 안건만 보내세요. 실시간 검색은 사용하지 않습니다.</small><pre>'+escapeHtml(m.topic)+'</pre><button data-gem="'+i+'" '+(g.available?'':'disabled')+'>'+escapeHtml(g.reason||'공개 가능 확인 후 Gemini에 보내기')+'</button></details>'+handoff(a,i)}
  let choice='';if(caps?.relay?.includes(a))choice='<small>안건과 앞선 회신이 뮤즈·피클 공용 중계함에 표시됩니다. 개인정보를 제외하세요.</small><button data-turn="relay" data-index="'+i+'">'+n+' 중계함에 보내기</button>';
  else if(b)choice='<small>안건과 앞선 회신을 '+n+'에 전달합니다. 개인정보를 제외하세요.</small><button data-turn="api" data-index="'+i+'" '+(b.available?'':'disabled')+'>'+n+' API · '+escapeHtml(b.reason||'크레딧으로 요청')+'</button>';
