@@ -717,7 +717,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
 <div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
 <div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
-<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><small id="creditTime"></small><div id="gemInfo" hidden></div><div id="warning" role="alert"></div><details id="creditEntry"><summary>사용액 확인 및 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><select id="balanceMode" aria-label="금액 입력 방식"><option value="spent">누적 사용액으로 입력</option><option value="left">남은 지급 잔액으로 입력</option></select><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label><span id="amountLabel">누적 사용액 ($)</span><input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
+<section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><small id="creditTime"></small><div id="gemInfo" hidden></div><div id="warning" role="alert"></div><div id="recheck" role="status" hidden style="color:#ffd787;font-size:14px;padding:6px 0"></div><details id="creditEntry"><summary>잔액 재확인 · 빠른 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><select id="balanceMode" aria-label="금액 입력 방식"><option value="spent">누적 사용액으로 입력</option><option value="left">남은 지급 잔액으로 입력</option></select><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label style="display:block;margin-top:8px">잔액 빠른 입력<input id="creditPair" autocomplete="off" placeholder="US$0.00 / US$0.00 붙여넣기" style="display:block;min-height:42px;width:100%;font-size:16px" inputmode="none" oninput="this.value=''"></label><small id="pairNote" aria-live="polite"></small><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label><span id="amountLabel">누적 사용액 ($)</span><input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
@@ -1421,7 +1421,34 @@ function pumpRelay(){
 let testBook={},lastMeter='',drafts=new Map();
 const dollars=n=>'$'+(n/100).toFixed(2);
 const budgetOf=a=>DEMO?testBook[a]:caps?.credits?.[a];
+let creditNotice='',readingStamp=null;
+function updateRecheck(){
+ const box=$('recheck'),now=Date.now()/1000;
+ const due=DEMO||!caps?.mixed?[]:['gpt','claude'].flatMap(a=>{
+  const b=budgetOf(a);if(!b?.grant||b.hold||b.until<=now+120||(b.spent+(b.estimate||0))*100>=95*b.grant)return [];
+  const t=b.at+900-now;return t>180&&!b.uncertain?[]:[nameOf(a)+(t<=0||b.uncertain?' 확인 필요':' '+Math.ceil(t/60)+'분 후 잠금')]
+ });
+ const msg=due.join(' · ');box.hidden=!msg;if(box.textContent!==msg)box.textContent=msg;
+ if(!document.hidden&&!$('desk').hidden&&msg!==creditNotice){creditNotice=msg;if(msg)toast(msg+' — API 크레딧에서 잔액을 확인하세요',6500)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token&&!DEMO&&!$('desk').hidden){updateRecheck();syncCouncil()}});
+function pairCents(text,grant){
+ const match=/^(?:US)?\$\s*(\d{1,5})\.(\d\d)\s*\/\s*(?:US)?\$\s*(\d{1,5})\.(\d\d)$/i.exec(text.trim());
+ if(!match)return null;
+ const left=Number(match[1])*100+Number(match[2]),total=Number(match[3])*100+Number(match[4]);
+ return total===grant&&left<=grant?left:null
+}
+$('creditPair').onpaste=e=>{
+ e.preventDefault();const a=$('provider').value,b=budgetOf(a),t=e.clipboardData?.getData('text/plain')||'';
+ $('balanceMode').value='left';showReading();
+ const left=pairCents(t,b?.grant);
+ if(left===null||!b?.grant||b.hold||b.uncertain||b.until<=Date.now()/1000+120){$('pairNote').textContent='잔액 / 지급액 한 쌍과 선택한 서비스의 지급 기간을 확인하세요. 불확실한 내역은 직접 입력하세요.';return}
+ $('spentUSD').value=(left/100).toFixed(2);readingStamp={a,left,at:b.at,until:b.until,grant:b.grant,time:Date.now()};
+ const used=Math.max(b.grant-left,creditFloor(b));$('pairNote').textContent=nameOf(a)+' · 잔액 '+dollars(left)+' · 반영할 사용액 '+dollars(used)+(used*100>=95*b.grant?' · 95% 도달, 호출 중지':'')+' · 조직과 만료일을 대조하고 반영하세요.'
+};
+function validReading(a){const r=readingStamp,b=budgetOf(a);return !r||($('spentUSD').valueAsNumber===r.left/100&&a===r.a&&b?.at===r.at&&b?.until===r.until&&b?.grant===r.grant&&!b.hold&&!b.uncertain&&Date.now()-r.time<60000&&$('grantUSD').valueAsNumber===r.grant/100&&Math.floor(new Date($('expiresUSD').value).getTime()/1000)===r.until)}
 function paintBudget(){
+ updateRecheck();
  const warning=[];
  const g=caps?.gemini;$('gemInfo').hidden=!g?.configured;
  if(g?.configured)$('gemInfo').textContent='Gemini 3.1 Flash-Lite · 무료 프로젝트 · 이 서버 24시간 요청 '+g.count+'건 / 자체 중지선 '+g.stop+'건 · 서버 재시작 시 초기화';
@@ -1440,13 +1467,14 @@ function paintBudget(){
  $('ledger').hidden=!DEMO&&!caps?.mixed;
 }
 function creditFloor(b){return !DEMO&&b?.grant&&!b.uncertain&&!b.hold&&b.until*1000>Date.now()?b.spent+(b.estimate||0):0}
-function showReading(){const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';const floor=creditFloor(b),left=$('balanceMode').value==='left';$('amountLabel').textContent=left?'남은 지급 잔액 ($)':'누적 사용액 ($)';
+function showReading(){readingStamp=null;$('pairNote').textContent='공식 화면을 새로고침한 뒤 이번 지급분의 남은 금액 / 지급액만 복사하세요. 원문은 저장하지 않습니다. 1분 안에 반영하세요.';const b=budgetOf($('provider').value);$('grantUSD').value=b?.grant?(b.grant/100).toFixed(2):'';const floor=creditFloor(b),left=$('balanceMode').value==='left';$('amountLabel').textContent=left?'남은 지급 잔액 ($)':'누적 사용액 ($)';
  $('spentUSD').value=b?.grant&&(DEMO||(!b.uncertain&&!b.hold&&b.until*1000>Date.now()))?(Math.max(floor,b.spent)/100).toFixed(2):'';
- if(left)$('spentUSD').value='';$('floorHint').textContent=left?'해당 구독 지급분의 남은 금액만 입력하세요. 지급액에서 잔액을 빼고 기존 사용 추산액과 비교해 큰 값을 적용합니다.':floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+' 이상으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
+ if(left||!DEMO)$('spentUSD').value='';$('floorHint').textContent=left?'해당 구독 지급분의 남은 금액만 입력하세요. 지급액에서 잔액을 빼고 기존 사용 추산액과 비교해 큰 값을 적용합니다.':floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+' 이상으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
  if(!b?.until&&!DEMO){$('expiresUSD').value='';return}const d=new Date((b?.until||Math.floor(Date.now()/1000)+86400)*1000);$('expiresUSD').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 $('balanceMode').onchange=$('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
 const postDesk=(route,body)=>apiFetch('/api/council/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 $('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,session=token;
+ if(!validReading(a)){showReading();toast('1분이 지났거나 내역이 변경되었습니다. 다시 확인하세요.');return}
  const data={agent:a,grant:Math.round($('grantUSD').valueAsNumber*100),spent:Math.round($('spentUSD').valueAsNumber*100),until:Math.floor(new Date($('expiresUSD').value).getTime()/1000)};
  if($('balanceMode').value==='left')data.spent=data.grant-data.spent;
  if(!Number.isSafeInteger(data.spent)||data.spent<0){toast('지급액과 잔액을 확인하세요.');return}
@@ -1634,9 +1662,26 @@ $('archiveExport').onclick=()=>downloadOffice(archived);
 
 function records(){return local.concat(remote)}
 const portals={gpt:'https://chatgpt.com/',muse:'https://muse.ai/',pickle:'pickle-desktop://',hark:'https://hark.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
+let agyBusy=false;
+function agyPanel(i){const m=records()[i];if(!m||DEMO)return '';
+ return '<details class="gemReview"><summary>Antigravity · Windows PC 검토</summary><small>같은 PC에서 AI Office 연결 프로그램을 실행하세요. 현재 안건만 Google로 보내며, 유료 API로 재시도하지 않습니다. 구독 한도와 초과 사용 꺼짐을 먼저 확인하세요.</small><pre>'+escapeHtml(m.topic)+'</pre><label>PC 일회용 번호<input type="password" autocomplete="off" inputmode="numeric" maxlength="8" style="font-size:16px;max-width:100%;width:100%;min-height:42px"></label><button data-agy="'+i+'" '+(agyBusy?'disabled':'')+'>공개 가능한 안건만 검토 요청</button></details>'
+}
+async function agyReview(el){
+ const i=Number(el.dataset.agy),m=records()[i],session=token,field=el.closest('details').querySelector('input');
+ if(DEMO||agyBusy||!session||!m||m.next_agent!=='gemini'||(!m.manual&&m.status!=='waiting')||sendingTurn)return;
+ if(!$('reply'+i)||!/^\d{8}$/.test(field.value)||$('reply'+i)?.value.trim()){toast('회신 칸이 비어 있어야 합니다. PC에 표시된 8자리 번호를 입력하세요.');return}
+ const code=field.value,step=m.turns.length,topic=m.topic,id=m.id;field.value='';agyBusy=true;el.disabled=true;el.textContent='PC 검토 중…';
+ try{
+  const r=await fetch('http://127.0.0.1:48173/review',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Office-Code':code},body:JSON.stringify({topic}),signal:AbortSignal.timeout(110000)});
+  if(!r.ok){toast(r.status===403?'PC의 새 번호를 확인하세요.':'검토 중단 · PC에서 로그인과 사용 한도를 확인하세요.',6500);return}
+  const {reply}=await r.json(),j=records().findIndex(x=>x.id===id),current=records()[j],out=$('reply'+j);
+  if(token!==session||!current||current.topic!==topic||current.turns.length!==step||current.next_agent!=='gemini'||!out||out.value.trim()||typeof reply!=='string'||!reply.trim()||reply.length>8000){toast('안건 또는 회신이 바뀌었거나 응답이 유효하지 않아 기록하지 않았습니다.');return}
+  out.value=reply;out.dispatchEvent(new Event('input',{bubbles:true}));out.focus();toast('Antigravity 검토 도착 · 확인 후 회신 기록을 누르세요.')
+ }catch{toast('PC 연결과 브라우저의 로컬 접근 권한을 확인하세요. 자동 재시도는 하지 않습니다.',7500)}finally{agyBusy=false;document.querySelectorAll('[data-agy]').forEach(x=>{x.disabled=false;x.textContent='공개 가능한 안건만 검토 요청'})}
+}
 function handoff(a,i){
  const n=nameOf(a);
- return '<div class="transfer"><div class="handoff"><button data-copy="'+i+'" class="quiet">요청문 복사</button><a data-open="'+i+'" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div><small>'+(a==='gemini'?'Antigravity에서도 검토할 수 있습니다. 새 대화에 공개 가능한 안건만 붙여 넣고 검토 결과를 기록하세요.':'요청문을 복사해 '+n+'에 붙여 넣고, 받은 답변만 아래에 기록하세요.')+' '+(a==='pickle'?'Windows용 피클 앱을 엽니다. 모바일에서는 설치된 피클 앱으로 직접 전환하세요.':'열기만 하면 안건이 전달되지 않습니다.')+'</small><textarea id="reply'+i+'" aria-label="'+n+' 회신" placeholder="'+n+'의 답변을 붙여 넣으세요" maxlength="8000"></textarea><div class="line"><button class="quiet" data-paste="'+i+'">회신 붙여넣기</button><button data-add="'+i+'">회신 기록</button></div></div>'
+ return (a==='gemini'?agyPanel(i):'')+'<div class="transfer"><div class="handoff"><button data-copy="'+i+'" class="quiet">요청문 복사</button><a data-open="'+i+'" href="'+portals[a]+'" target="_blank" rel="noopener noreferrer">'+n+' 열기 ↗</a></div><small>'+(a==='gemini'?'Antigravity에서도 검토할 수 있습니다. 새 대화에 공개 가능한 안건만 붙여 넣고 검토 결과를 기록하세요.':'요청문을 복사해 '+n+'에 붙여 넣고, 받은 답변만 아래에 기록하세요.')+' '+(a==='pickle'?'Windows용 피클 앱을 엽니다. 모바일에서는 설치된 피클 앱으로 직접 전환하세요.':'열기만 하면 안건이 전달되지 않습니다.')+'</small><textarea id="reply'+i+'" aria-label="'+n+' 회신" placeholder="'+n+'의 답변을 붙여 넣으세요" maxlength="8000"></textarea><div class="line"><button class="quiet" data-paste="'+i+'">회신 붙여넣기</button><button data-add="'+i+'">회신 기록</button></div></div>'
 }
 function draw(){
  queueArchive();const list=records();$('save').hidden=!list.length;
@@ -1655,6 +1700,8 @@ $('launch').onclick=()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!t
  $('topic').value='';arrange();draw();$('records').firstElementChild.scrollIntoView({block:'start'})};
 $('records').onclick=async e=>{
  const b=e.target.dataset;
+ if(b.agy!=null){await agyReview(e.target);return}
+ if(b.gem!=null&&agyBusy){toast('PC 검토가 끝난 뒤 진행하세요.');return}
  if(b.gem!=null){const m=records()[+b.gem],session=token;if(!m||m.manual||m.next_agent!=='gemini'||m.status!=='waiting'||sendingTurn||!session||DEMO||!caps?.gemini?.available)return;
  sendingTurn=true;e.target.disabled=true;
  try{const result=await postDesk('gemini',{id:m.id,step:m.turns.length,public_topic:m.topic});if(session!==token)return;remote=remote.map(x=>x.id===m.id?result:x);drafts.delete(m.id);draw();toast('Gemini 검토 완료')}catch(err){toast(err.message,6000)}finally{sendingTurn=false;e.target.disabled=false;await syncCouncil()}return}
@@ -1687,7 +1734,7 @@ setInterval(()=>{if(!DEMO&&token&&!document.hidden)syncCouncil()},15000);
 function openDesk(){updateArchive();openVault();$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
-function showLogin() {vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
+function showLogin() {readingStamp=null;creditNotice='';$('pairNote').textContent='';$('recheck').textContent='';vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
 chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
