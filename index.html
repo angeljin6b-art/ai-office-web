@@ -1702,7 +1702,9 @@ function pcQuota(remaining){
  const lines=[];
  for(const key of ['gemini','gpt']){
   const r=remaining?.[key],values=[r?.['5h'],r?.weekly];
-  if(values.every(x=>Number.isFinite(x)&&x>=0&&x<=1)){
+  if(key==='gpt'&&values[0]===undefined&&Number.isFinite(values[1])&&values[1]>=0&&values[1]<=1){
+   lines.push(nameOf(key)+' 호출 전 조회 시 잔여 · 주간 '+(values[1]*100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%');
+  }else if(values.every(x=>Number.isFinite(x)&&x>=0&&x<=1)){
    const pct=x=>(x*100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%';
    lines.push(nameOf(key)+' 호출 전 조회 시 잔여 · 5시간 '+pct(values[0])+' / 주간 '+pct(values[1]));
   }
@@ -1714,7 +1716,7 @@ function pcPanel(m,i){
  const job=pcJobs.get(m.topic),busy=job&&job===pcBusy,check=job?.only;
  return '<div class="gemReview pcMeeting"><b>Windows PC 자동 회의</b>'+
  '<small data-pc-status role="status">'+escapeHtml(job?.message||'같은 PC에서 1.4의 Start.cmd를 실행하세요. 같은 안건은 이전 결과를 불러옵니다.')+'</small>'+
- (busy?'':'<small>안건은 Google과 OpenAI에, Gemini 회신은 OpenAI에도 전달합니다. 5시간 또는 주간 사용률이 95% 이상이거나 한도를 모르면 새 호출을 중단합니다.</small>'+
+ (busy?'':'<small>안건은 Google과 OpenAI에, Gemini 회신은 OpenAI에도 전달합니다. 적용되는 한도 중 하나라도 사용률이 95% 이상이거나 잔여율을 모르면 새 호출을 중단합니다.</small>'+
  '<label><input type="checkbox" autocomplete="off" data-pc-consent>개인정보와 기밀이 없는 안건이며 두 모델로 전송하는 데 동의합니다.</label>'+
  '<label><input type="checkbox" autocomplete="off" data-pc-check '+(check?'checked disabled':'')+'>기존 회의 상태만 조회</label>'+
  '<input type="password" autocomplete="off" inputmode="numeric" maxlength="8" aria-label="Start.cmd 일회용 번호 8자리" placeholder="PC 일회용 번호 8자리" data-pc-code>'+
