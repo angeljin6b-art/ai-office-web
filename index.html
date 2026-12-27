@@ -687,6 +687,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 #desk #balanceMode{min-height:38px;padding:6px;font-size:14px;width:100%;margin-top:8px}#creditTime{padding:4px 0}
 
 #pcShortcut{margin:0 0 12px;gap:8px}
+#desk .localDesk16{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#122f2c;border:1px solid #39736e;border-radius:14px;padding:12px 14px;margin:0 0 14px}#desk .localDesk16 a{font-weight:750;display:block;padding:12px 15px;min-height:44px;text-align:center;border-radius:10px;color:#082c23;background:#9af1d6;text-decoration:none}#desk .localDesk16 span{color:#dbefe9;font-size:14px;line-height:1.55;flex:1 1 200px}@media(max-width:500px){#desk .localDesk16 a{width:100%}}
 #desk #pcPrepare{color:#9bf1d8;background:#153538;border-color:#38776f}
 #desk #pcShortcut small{flex:1 1 175px;margin:0}
 #desk .pcMeeting{min-width:0;border-color:#39736e;overflow-wrap:anywhere}
@@ -731,8 +732,9 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
 <section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><small id="creditTime"></small><div id="gemInfo" hidden></div><div id="warning" role="alert"></div><div id="recheck" role="status" hidden style="color:#ffd787;font-size:14px;padding:6px 0"></div><details id="creditEntry"><summary>잔액 재확인 · 빠른 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><select id="balanceMode" aria-label="금액 입력 방식"><option value="spent">누적 사용액으로 입력</option><option value="left">남은 지급 잔액으로 입력</option></select><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label style="display:block;margin-top:8px">잔액 빠른 입력<input id="creditPair" autocomplete="off" placeholder="US$0.00 / US$0.00 붙여넣기" style="display:block;min-height:42px;width:100%;font-size:16px" inputmode="none" oninput="this.value=''"></label><small id="pairNote" aria-live="polite"></small><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label><span id="amountLabel">누적 사용액 ($)</span><input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
+<div class="localDesk16"><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer">내 PC 회의실 열기 ↗</a><span>프로젝트 기억 · 번호 없이 회의 시작<br>AI Office 1.6을 설치한 Windows PC에서 이용하세요. 아래는 기존 번호 연결 방식입니다.</span></div>
 <div class="line" id="pcShortcut" hidden>
-<button type="button" id="pcPrepare">자동 회의 준비</button><button type="button" id="teamPrepare">선택한 팀으로 PC 회의</button><small>기본은 Gemini → GPT입니다. 확장 회의는 아래에서 GPT와 검토자를 선택한 뒤 Team.cmd를 실행하세요. Claude는 잔여율 확인, 뮤즈·피클·하크는 앱 파일 교환이 필요합니다.</small>
+<button type="button" id="pcPrepare">번호로 자동 회의 준비</button><button type="button" id="teamPrepare">번호로 팀 회의 준비</button><small>기존 연결용입니다. Gemini → GPT는 Start.cmd, 확장 회의는 Team.cmd를 사용하세요.</small>
 <small>전송 전 안건과 참여자를 확인하세요.</small></div>
 
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
@@ -782,7 +784,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
       </label>
       <div id="gsi-btn"></div>
       <p class="note hidden" id="login-note"></p>
-      <p class="err" id="login-err"></p><a href="?local=1" class="preview">로그인 없이 회의실 열기</a><a href="?local=1&amp;view=chat">모델별 대화 · 지시 →</a> <a href="?demo=1">예시 보기 →</a>
+      <p class="err" id="login-err"></p><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer" class="preview">내 PC 회의실 열기 · 1.6 설치 PC ↗</a><a href="?local=1" class="preview">로그인 없이 회의실 열기</a><a href="?local=1&amp;view=chat">모델별 대화 · 지시 →</a> <a href="?demo=1">예시 보기 →</a>
     </div>
   </section>
 
