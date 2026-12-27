@@ -1647,7 +1647,7 @@ function updateArchive(){
  if(!$('archiveBox').open)return;
  const q=$('archiveSearch').value.trim().toLowerCase();
  const matches=archived.filter(m=>!q||[m.topic,...m.turns.map(t=>t.reply)].join(' ').toLowerCase().includes(q));
- $('archiveItems').innerHTML=matches.slice().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).map(m=>'<details class="savedRow"><summary>'+escapeHtml(m.topic)+'</summary><small>'+escapeHtml(m.created_at?new Date(m.created_at).toLocaleString('ko-KR'):'날짜 미상')+' · '+m.turns.length+'/'+m.plan.length+' · '+pathOf(m.plan)+'</small>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>').join('')||'<small>표시할 보관 기록이 없습니다.</small>';
+ $('archiveItems').innerHTML=matches.slice().sort((a,b)=>Number(b.status==='completed')-Number(a.status==='completed')||(b.created_at||'').localeCompare(a.created_at||'')||a.id.localeCompare(b.id)).map(m=>'<details class="savedRow"><summary><span class="tag">'+(m.status==='completed'?'완료':m.turns.length?'진행 중':'준비')+' · '+m.turns.length+'/'+m.plan.length+'</span> '+escapeHtml(m.topic)+'</summary><small>'+escapeHtml(m.created_at?new Date(m.created_at).toLocaleString('ko-KR'):'날짜 미상')+' · '+m.turns.length+'/'+m.plan.length+' · '+pathOf(m.plan)+'</small>'+m.turns.map(t=>'<b>'+nameOf(t.agent)+'</b><pre>'+escapeHtml(t.reply)+'</pre>').join('')+'</details>').join('')||'<small>표시할 보관 기록이 없습니다.</small>';
  $('archiveExport').disabled=!archived.length
 }
 $('archiveBox').ontoggle=updateArchive;$('archiveSearch').oninput=updateArchive;
