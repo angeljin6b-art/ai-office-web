@@ -881,7 +881,7 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
  </div>
  <p id="phStatus" role="status"></p>
  <button type="button" id="phRead">결과 다시 보기</button>
- <small>공개 안건과 토론, 배정, 결과는 서버가 발급한 계정별 키로 암호화해 웹에 저장합니다. 각 단계는 웹 보관 한도 50건 중 1건을 사용합니다. 7일 이내 모바일에서 이어갈 수 있습니다. 미접수 요청은 10분 뒤 만료되며 PC당 24시간에 최대 10건을 받습니다.</small>
+ <small>공개 안건과 토론, 배정, 결과는 서버가 발급한 계정별 키로 암호화해 웹에 저장합니다. 보관함은 50칸입니다. 긴 글과 첨부의 첫 요청은 압축 후 1~10칸, 나머지 단계는 각각 1칸을 씁니다. 7일 이내 모바일에서 이어갈 수 있습니다. 미접수 요청은 10분 뒤 만료되며 PC당 24시간에 최대 10건을 받습니다.</small>
 </details>
 <button id="phTools" type="button" class="phSwitch">다른 회의 도구 보기</button>
 <div class="line" id="pcShortcut" hidden>
@@ -891,7 +891,7 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
 <textarea id="topic" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea><div class="aoFile"><button type="button" id="topicPick">＋ 파일 첨부</button><input id="topicFile" hidden type="file" multiple accept=".txt,.md,.csv,.json"><small>UTF-8 · TXT, MD, CSV, JSON · 파일명 없이 본문으로 추가</small><small role="status" id="topicNote"></small></div>
 <div class="line"><b>참여 모델 <span id="count"></span></b><div class="modes"><button id="recommend">자동 추천</button><button id="everyone">전원 선택</button></div></div>
-<div id="roster"></div>
+<button class="quiet" type="button" id="longTeam" hidden>장문용 Gemini · Claude · GPT 선택</button><div id="roster"></div>
 <div class="path" aria-live="polite"><b id="mode"></b><div id="route"></div></div>
 <label id="relayChoice" hidden><input type="checkbox" id="autoRelay"><span><b id="relayText"></b><small>서버 회의를 시작하면 안건과 앞선 중계 답변이 뮤즈·피클 공용 중계함에 전달됩니다. 개인정보는 제외하세요. 이 탭에서만 진행하며 API는 호출하지 않습니다.</small></span></label><div class="line actions"><button id="remote" hidden>서버 회의 시작</button><button class="quiet" id="launch">직접 기록 시작</button></div><small id="reason"></small>
 </div>
@@ -1724,12 +1724,13 @@ function arrange(){
  for(const el of $('roster').children){const a=el.dataset.agent;el.setAttribute('aria-checked',String(p.includes(a)));const badge=el.querySelector('em');const relay=caps?.relay?.includes(a),api=a==='gemini'?caps?.gemini?.available:caps?.credits?.[a]?.available;
  const label=relay?'중계함 사용 가능':api?(a==='gemini'?'무료 API · 공개 안건만':'API 요청 가능'):a==='gemini'&&caps?.gemini?.configured?'무료 요청 대기':caps?.credits?.[a]?'API 잠금 · 직접 기록':a==='pickle'&&caps?.mixed?'중계 꺼짐 · 직접 기록':'직접 기록';
  if(badge.textContent!==label)badge.textContent=label;badge.dataset.ready=(relay||api)?'yes':'no'}
- const chain=prefixOf(p);$('relayChoice').hidden=!ready||!chain.length;
+ const chain=prefixOf(p);$('relayChoice').hidden=!ready||!chain.length||$('topic').value.length>2000||$('topic').value.includes('[첨부 본문]');
  const chainText=pathOf(chain)+' 자동 전달';if($('relayText').textContent!==chainText||!ready){$('autoRelay').checked=false;$('relayText').textContent=chainText}
  $('recommend').setAttribute('aria-pressed',String(!manual));$('everyone').setAttribute('aria-pressed',String(p.length===6));
  $('count').textContent=p.length+' / 6';$('mode').textContent=(manual?'직접 선택':'자동 추천')+' · '+titles[k];
  $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
  const raw=$('topic').value,large=raw.length>2000||raw.includes('[첨부 본문]');
+ $('longTeam').hidden=!large||DEMO;
  $('remote').textContent=large?'암호화 회의 준비':'서버 회의 시작';
  $('launch').disabled=raw.length>20000||starting||!!pcJobs.get($('topic').value.trim())?.locked||!p.length||!$('topic').value.trim();$('remote').hidden=DEMO;$('remote').disabled=!ready||starting||$('launch').disabled;
  $('reason').textContent=(DEMO?'이 화면에서는 서버 전송을 할 수 없습니다.':ready?'서버 회의는 로그인한 기기에서 함께 봅니다. 모델별 전달 방식을 확인하세요.':caps?'서버에서 지원하는 참여 조합으로 변경하세요.':'서버 연결을 확인하고 있습니다.')+' 직접 기록은 다른 앱에서 받은 답변을 붙여 넣는 수동 방식입니다. 자동 전송되지 않습니다.';
@@ -1738,6 +1739,7 @@ function arrange(){
  $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?.mixed?'서버 연결됨 · 모델별 전송 방식 확인':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'서버 연결 대기 · PC 회의는 별도 연결';
 }
 let starting=false;
+$('longTeam').onclick=()=>{chosen=['gemini','claude','gpt'];$('autoRelay').checked=false;arrange()};
 $('roster').onclick=e=>{const a=e.target.closest('[data-agent]')?.dataset.agent;if(!a)return;
  const p=selected();chosen=p.includes(a)?p.filter(x=>x!==a):[...p.filter(x=>x!=='gpt'),a,...(p.includes('gpt')?['gpt']:[])];arrange()};
 $('recommend').onclick=()=>{chosen=null;arrange()};$('everyone').onclick=()=>{chosen=allRoles.slice();arrange()};
@@ -2060,7 +2062,7 @@ const phone=(()=>{
   $('phFiles').hidden=!fileNote;txt('phFiles',fileNote);
   const attached=raw.includes('[첨부 본문]'),long=raw.length>350||attached;
   $('phAgreeBox').hidden=!long;
-  txt('phLimit','안건과 첨부 · '+raw.length+' / '+limit+'자');
+  txt('phLimit','안건과 첨부 · '+raw.length+' / '+limit+'자'+(long&&ready?' · 보관함 '+(50-count)+'칸 남음':''));
   const subject=relay?withoutPrefix(raw):raw,topic=relay?relayPrefix+subject:subject;
   const reserved=/^[\s\u001c-\u001f\u0085]*(?:공개|기획)중계(?:\s|$)/.test(subject.normalize('NFKC'));
   const same=tasks.find(({x})=>!x.root&&withoutPrefix(x.topic)===subject && String(x.plan)===String(p));
@@ -2260,7 +2262,7 @@ const phone=(()=>{
    const deadline=requestTimeout(120000);
    try{
     if(c.parts)await uploadParts(c,g,deadline.signal);
-    if(!active()||g!==generation||draft()!==input||String(plan())!==String(c.plan)||c.parts&&!$('phAgree').checked)return;
+    if(!active()||g!==generation||draft()!==input||String(plan())!==String(c.plan)||c.parts&&!$('phAgree').checked){if(g===generation)txt('phStatus','내용이나 모델이 바뀌어 전송을 중지했습니다.');return;}
     outstanding=c.rid;
     await postDesk('start',c.packet,deadline.signal)}finally{deadline.end()}
    if(g!==generation||!active())return;
@@ -2271,7 +2273,7 @@ const phone=(()=>{
  function reset(){
   if(channel){channel.postMessage({kind:'end'});channel.close();}
   flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
-  reading=ready=sending=false;box.hidden=true;autoMuse.checked=false;$('phText').value='';list.replaceChildren();writing=more=false;selected=find.value='';history();txt('phStatus','');
+  reading=ready=sending=false;$('phAgree').checked=false;$('phTextNote').textContent='';box.hidden=true;autoMuse.checked=false;$('phText').value='';list.replaceChildren();writing=more=false;selected=find.value='';history();txt('phStatus','');
  }
  function start(){
   if(DEMO||!token||!vault||session===token)return;
@@ -2679,7 +2681,7 @@ function openDesk(){updateArchive();openVault();$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
 function showLogin() {phGate('');phone.reset();clearTimeout(vaultRetry);vaultFlight=null;pcBusy=null;pcJobs.clear();readingStamp=null;creditNotice='';$('pairNote').textContent='';$('recheck').textContent='';vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
-chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
+chosen=null;$('topicNote').textContent='';$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
         $("composer-bar").classList.add("hidden");
