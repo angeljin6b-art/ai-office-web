@@ -737,6 +737,7 @@ html.phFocused #phone17>summary{font-size:19px;line-height:1.5;padding:6px 0}
 #phone17 #phList .phConfirm{border:1px solid #42617c;border-radius:12px;padding:12px}
 #phone17 #phList .phAction[hidden]{display:none}
 #phone17 #phList .phCancel{width:100%;min-height:44px;margin:0 0 10px}
+#phone17 #phList .phWarn{color:#ffe0a5;background:#382f25;border-radius:8px;padding:10px;overflow-wrap:anywhere}
 #phone17 #phList .phStep{font-size:16px;color:#a0f0d4;border-top:1px solid #394d63;padding:18px 0 4px;margin:20px 0 10px}
 #phone17 #phList .phRole{display:block;color:#c8ddff;margin:16px 0 4px;font-size:14px}
 #phone17 #phList .phReply,#phone17 #phList .phTask,#phone17 #phList .phNotice{line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:6px 0 12px}
@@ -1758,6 +1759,7 @@ const phone=(()=>{
    if(data.tag!==x.tag)throw Error();
   }else{
    if(typeof data.text!=='string'||!data.text.trim()||typeof data.clipped!=='boolean')throw Error();
+   if(data.missing!==undefined&&(!data.missing||typeof data.missing!=='object'||Array.isArray(data.missing)||Object.entries(data.missing).some(([r,v])=>!seats.includes(r)||typeof v!=='string'||!v.trim())))throw Error();
    for(const map of [data.reviews,data.assignments]){
     if(!map||typeof map!=='object'||Array.isArray(map)||Object.entries(map).some(([r,s])=>![...seats,'gpt'].includes(r)||typeof s!=='string'))throw Error();
    }
@@ -1772,6 +1774,16 @@ const phone=(()=>{
   let tag=result.gpt.match(/\bAO-[0-9A-F]{8}\b/)?.[0];
   const trail=tasks.filter(t=>t.x.root===x.rid);
   const status=t=>{s.textContent=t+' · '+x.topic.slice(0,34)};
+  function warn(r,v){
+   s.dataset.missing='1';
+   block(d,'p',roles[r][0]+' 회신 제외 · '+v,'phWarn');
+  }
+  const lines=result.gpt.split('\n'), omitted=lines[0].match(/^(?:일부 회신 제외|GPT 단독 잠정 의견) · (.+)$/);
+  if(omitted)for(const r of omitted[1].split(', ')){
+   if(!seats.includes(r)||!x.plan.includes(r))continue;
+   const key='제외 사유 · '+r+' · ';
+   warn(r,lines.find(line=>line.startsWith(key))?.slice(key.length)||'기존 기록에 사유가 없습니다. PC에서 확인하세요.');
+  }
   for(let i=0;i<3;i++){
    const action=actions[i], matches=trail.filter(t=>t.x.action===action&&t.x.tag===tag);
    const rec=matches.find(t=>t.step)||matches.find(t=>!t.result)||matches[0];
@@ -1807,6 +1819,7 @@ const phone=(()=>{
    status(stops[i]);
    block(d,'h4',(i+2)+'단계 · '+['교차 토론 및 업무 배정','작업 결과','완료'][i],'phStep');
    if(i===2){block(d,'p','최종 결과를 PC에 저장했습니다. '+tag,'phNotice');return}
+   for(const [r,v] of Object.entries(item.missing||{}))warn(r,v);
    for(const [r,v] of Object.entries(item.reviews)){
     block(d,'strong',roles[r][0]+(i?' · 작업물':' · 교차 의견'),'phRole');
     block(d,'p',v,'phReply');
@@ -1873,7 +1886,9 @@ const phone=(()=>{
    const status=result?labels[result.state]:(now()-x.created<600?'서버 접수 · 결과 대기':'최초 접수 기한 종료 · PC 기록 확인');
    s.textContent=status+' · '+x.topic.slice(0,34);
    p.textContent=new Date(x.created*1000).toLocaleString('ko-KR')+'\n'+format(x.plan)+'\n'+x.topic+(result?.gpt?'\n\nGPT 결정안\n'+result.gpt:'');
-   d.append(s,p);drawSteps(d,s,x,result);return d;
+   d.append(s,p);drawSteps(d,s,x,result);
+   if(s.dataset.missing)s.textContent='회신 누락 · '+s.textContent;
+   return d;
   });
   $('phList').replaceChildren(...out);
   txt('phBadge',receive?'PC 수신용':roots.length?'요청 '+roots.length+'건':'원격');
@@ -1999,7 +2014,7 @@ const phone=(()=>{
  }
  for(const a of seats){
   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id='ph_'+a;
-  input.checked=a==='gemini';input.onchange=preview;label.append(input,roles[a][0]);$('phSeats').append(label);
+  input.checked=a==='gemini'||a==='claude';input.onchange=preview;label.append(input,roles[a][0]);$('phSeats').append(label);
  }
  $('phText').oninput=preview;$('phSend').onclick=send;$('phRead').onclick=refresh;
  box.ontoggle=()=>{if(box.open)refresh()};
