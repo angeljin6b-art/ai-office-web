@@ -1837,8 +1837,10 @@ const phone=(()=>{
     '계정 확인됨 · PC에서 모바일 수신을 켠 뒤 요청하세요.');
    if(!failed&&!outstanding&&!sending)txt('phStatus',tasks.length?'마지막 조회 '+new Date().toLocaleTimeString('ko-KR'):'아직 모바일 회의가 없습니다.');
   }
+  if(outstanding&&!found.some(t=>t.x.rid===outstanding))txt('phStatus','접수 확인 중 · 결과를 다시 조회합니다.');
   if(failed)txt('phStatus','읽을 수 없는 요청이 있어 새 요청을 중지했습니다.');
   if(outstanding && found.some(t=>t.x.rid===outstanding)){
+   if(candidate&&$('phText').value.trim().normalize('NFC')===candidate.topic)$('phText').value='';
    outstanding=null;candidate=null;if(!failed)txt('phStatus','서버 접수 완료 · 아래에서 결과를 확인하세요.');
   }
   render();pump();
@@ -1864,12 +1866,9 @@ const phone=(()=>{
    }
    outstanding=candidate.rid;
    const deadline=requestTimeout(75000);
-   let created;
-   try{created=await postDesk('start',candidate.packet,deadline.signal)}finally{deadline.end()}
+   try{await postDesk('start',candidate.packet,deadline.signal)}finally{deadline.end()}
    if(g!==generation||!active())return;
-   if(created.request_id!==outstanding)throw Error();
-   if($('phText').value.trim().normalize('NFC')===data.topic)$('phText').value='';
-   txt('phStatus','서버 접수 완료 · PC 응답 대기');ready=false;await refresh();
+   ready=false;txt('phStatus','접수 기록을 확인합니다.');await refresh();
   }catch{if(g===generation){ready=false;txt('phStatus','접수 여부 미확인 · 결과 다시 보기를 먼저 눌러 주세요.')}}
   finally{if(g===generation){sending=false;preview();}}
  }
