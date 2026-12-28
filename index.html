@@ -1999,18 +1999,33 @@ const phone=(()=>{
  }
  function board(d,x,trail,pr){
   plans29.delete(x.rid);
+  d.dataset.date=new Date(pr.x.created*1000).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const plan=pr.step,approval=trail.find(t=>t.x.action==='approve'&&plan&&t.x.tag===plan.tag),delivery=approval?.step;
   const done=trail.some(t=>t.step?.phase==='complete'&&(t.x.tag===delivery?.tag||t.step.source===plan?.tag));
-  const n=done?5:delivery?4:plan?2:pr.result?0:1;
+  const n=done?5:delivery?4:approval&&!approval.result?3:plan?2:pr.result?0:1;
   d.dataset.project='1';d.dataset.topic=pr.x.name;
   const area=block(d,'section','','p29');block(area,'small','프로젝트  /  '+n+'단계 확인 · 전체 5단계');block(area,'b',pr.x.name);
   const track=block(area,'div','','pTrack');
   ['기획','배정','승인','제작','검수'].forEach((k,i)=>block(track,'span',(i<n?'✓ ':'')+k,i<n?'met':i===n?'doing':''));
-  block(area,'p',pr.x.brief);
-  const goto=(label,node)=>{const b=block(area,'button',label,'phAction');b.type='button';b.onclick=()=>{const target=d.querySelectorAll('.phStep')[node];if(target)list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top}};
+  const goal=block(area,'details','');block(goal,'summary','작업 범위와 검수 기준');block(goal,'p',pr.x.brief);
+  if(n===3)block(area,'p','승인 요청 접수 · 모델 작업과 응답 확인 중');
+  if(plan&&!plan.clipped){
+   const team=block(area,'details','');block(team,'summary','모델별 업무 · '+Object.keys(plan.assignments).length+'명');
+   for(const [r,v] of Object.entries(plan.assignments)){
+    author(team,r,delivery?(r==='gpt'?'통합본 제출':'제출'):(n===3?'제작 요청':'배정'));block(team,'p',v);
+   }
+  }
+  const goto=(label,node)=>{const b=block(area,'button',label,'phAction');b.type='button';b.onclick=()=>{const target=d.querySelectorAll('.phStep')[node];if(target){const group=target.closest('details');if(group)group.open=true;list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top}}};
   if(plan)goto('담당 업무와 계획',0);
   if(delivery)goto(done?'완성본 보기':'작업물 검토',1);
-  if(done&&delivery&&!delivery.clipped){const seed=block(area,'button','결과로 후속 안건 작성','phCancel');seed.type='button';seed.onclick=()=>stage(pr.x.name+' · '+delivery.tag+'\n'+delivery.text+'\n\n이어서 검토할 일\n',x.plan.filter(k=>['gemini','claude','gpt'].includes(k)))}
+  if(done&&delivery&&!delivery.clipped){
+   const save=block(area,'button','GPT 통합본 저장 · TXT','phCancel');save.type='button';
+   save.onclick=()=>{
+    const text=[pr.x.name,'작업 범위',pr.x.brief,'GPT 통합본',delivery.text].join('\n\n');
+    const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='AI-Office-'+delivery.tag+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   };
+   const seed=block(area,'button','결과로 후속 안건 작성','phCancel');seed.type='button';seed.onclick=()=>stage(pr.x.name+' · '+delivery.tag+'\n'+delivery.text+'\n\n이어서 검토할 일\n',x.plan.filter(k=>['gemini','claude','gpt'].includes(k)))}
   const orig=block(d,'details','');block(orig,'summary','원회의와 GPT 결정 보기');return orig;
  }
  function drawSteps(d,s,x,result){
@@ -2064,11 +2079,15 @@ const phone=(()=>{
    }
    const item=rec.step;tag=item.tag;
    status(stops[i]);
-   const view=d;
-   block(view,'h4',(i+2)+'단계 · '+['교차 토론 및 업무 배정','작업 결과','완료'][i],'phStep');
+   const compact=!i&&d.dataset.project&&trail.some(t=>t.x.action==='approve'&&t.x.tag===item.tag);
+   const view=compact?block(d,'details',''):d;
+   if(compact)block(view,'summary','이전 교차 의견과 배정안');
+   block(view,'h4',(d.dataset.project?'':(i+2)+'단계 · ')+['교차 토론 및 업무 배정','작업 결과','완료'][i],'phStep');
    if(i===2){block(d,'p','최종 결과를 PC에 저장했습니다. '+tag,'phNotice');return}
    for(const [r,v] of Object.entries(item.missing||{}))warn(r,v);
-   for(const [r,v] of Object.entries(item.reviews))speech(view,r,i?'작업물':'교차 의견',v);
+   const contributions=d.dataset.project?block(view,'details',''):view;
+   if(contributions!==view)block(contributions,'summary',i?'모델별 작업물 보기':'모델별 교차 의견 보기');
+   for(const [r,v] of Object.entries(item.reviews))speech(contributions,r,i?'작업물':'교차 의견',v);
    speech(view,'gpt',i?'최종 결과':'종합 계획',item.text);
    if(!i)for(const [r,v] of Object.entries(item.assignments))block(view,'p',roles[r][0]+' 담당\n'+v,'phTask');
    if(item.clipped){
