@@ -734,6 +734,9 @@ html.phFocused #desk #phTools{display:block;margin:24px auto 0}
 html.phFocused #phSwitch{display:none}
 html.phFocused #desk #phone17{background:#151f2e;padding:14px;margin:0;border:1px solid #2f425c}
 html.phFocused #phone17>summary{font-size:19px;line-height:1.5;padding:6px 0}
+#phone17 #phList .phConfirm{border:1px solid #42617c;border-radius:12px;padding:12px}
+#phone17 #phList .phAction[hidden]{display:none}
+#phone17 #phList .phCancel{width:100%;min-height:44px;margin:0 0 10px}
 #phone17 #phList .phStep{font-size:16px;color:#a0f0d4;border-top:1px solid #394d63;padding:18px 0 4px;margin:20px 0 10px}
 #phone17 #phList .phRole{display:block;color:#c8ddff;margin:16px 0 4px;font-size:14px}
 #phone17 #phList .phReply,#phone17 #phList .phTask,#phone17 #phList .phNotice{line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:6px 0 12px}
@@ -1779,7 +1782,19 @@ const phone=(()=>{
     block(d,'p',i===0?'참여자들이 서로의 의견을 검토하고 GPT가 업무를 배정합니다.':i===1?'위 배정에 따라 모델이 글을 작성합니다. 외부 작업은 실행하지 않습니다.':'완료하면 최종 결과가 PC의 비공개 메모에 저장됩니다.','phNotice');
     const b=block(d,'button',prompts[i],'phAction');
     b.type='button';b.disabled=sending;
-    b.onclick=()=>advance(b,x.rid,action,tag,i);
+    b.onclick=()=>{
+     if(!i)return advance(b,x.rid,action,tag);
+     if(b.disabled||sending||outstanding)return;
+     b.disabled=true;b.hidden=true;
+     const panel=block(d,'div','','phConfirm');
+     panel.setAttribute('role','group');panel.setAttribute('aria-label',prompts[i]);
+     block(panel,'p',tag+' · '+(i===1?'이 배정대로 모델이 글을 작성하도록 승인합니다.':'최종 결과를 확정하고 회의를 닫습니다.'),'phNotice');
+     const cancel=block(panel,'button','취소','phCancel'),ok=block(panel,'button',i===1?'배정 승인 확정':'작업 완료 확정','phAction');
+     cancel.type=ok.type='button';
+     cancel.onclick=()=>{if(!sending){panel.remove();b.hidden=b.disabled=false;b.focus()}};
+     ok.onclick=()=>advance(ok,x.rid,action,tag);
+     cancel.focus();
+    };
     return;
    }
    if(!rec.step){
@@ -1800,10 +1815,9 @@ const phone=(()=>{
    if(item.clipped){block(d,'p','분량 제한으로 일부가 생략됐습니다. PC에서 전체 내용을 확인하고 이어가세요.','phNotice');return}
   }
  }
- async function advance(b,root,action,tag,i){
+ async function advance(b,root,action,tag){
   if(receive||!active()||!ready||sending||outstanding||count>=50||navigator.onLine===false||
      b.disabled||b.isConnected===false||tasks.some(t=>t.x.root===root&&t.x.action===action))return;
-  if(i&&!window.confirm(tag+' · '+prompts[i]+'\n'+(i===1?'검토한 업무를 각 모델에 전달합니다.':'최종 결과를 확정하고 회의를 닫습니다.')))return;
   const g=generation;
   b.disabled=sending=true;b.textContent='접수 중…';preview();
   try{
