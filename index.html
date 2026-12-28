@@ -812,6 +812,14 @@ html.phFocused #desk #phone17,#desk #phone17{color-scheme:light;background:#fffe
 #desk #phone17 #phList .phReply,#desk #phone17 #phList .phTask{font-size:15px;line-height:1.7;color:#20332d}
 #desk #phone17 #phList .phTask{background:#f1f5ef;border-color:#a1c2b3;font-size:14px}
 #desk #phone17 #phList .phConfirm{border-color:#a5c4b2}
+#desk #phone17 .ws31{display:grid;gap:10px;padding:4px 0 22px;overflow-wrap:anywhere}
+#desk #phone17 .ws31 details{margin:0;background:#f3f8f4;border:1px solid #d2e3d8;border-radius:15px;padding:12px 16px;min-width:0}
+#desk #phone17 .ws31 summary{cursor:pointer;color:#135643;line-height:1.6;padding:4px 0}
+#desk #phone17 .ws31 summary small{display:block;margin:4px 0 0 16px}
+#desk #phone17 .ws31 .wsHead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#desk #phone17 #phIndex .wsHead button{width:auto;margin:0;padding:10px 14px}
+#desk #phone17 .ws31 textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;color:#17342f;background:white}
+#desk #phone17 .p29 .phReply{white-space:pre-wrap;overflow-wrap:anywhere}
 #desk #phone17 #phIndex button{text-align:left;display:block;overflow-wrap:anywhere;padding:14px}
 #desk #phone17 #phIndex button[aria-current=true]{background:#edf6f0;border-color:#c2dcca}
 #desk #phone17 #phIndex b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
@@ -870,8 +878,8 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
 </div>
 <div class="localDesk16"><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer">내 PC 회의실 열기 ↗</a><span>프로젝트 기억 · 번호 없이 회의 시작<br>AI Office 1.6 이상을 설치한 Windows PC에서 이용하세요. 아래는 기존 번호 연결 방식입니다.</span></div>
 <details id="phone17" hidden>
- <summary>회의 · 프로젝트 <span id="phBadge">웹</span></summary>
- <p class="room30">PC와 휴대폰에서 같은 계정으로 같은 웹 기록을 봅니다. 작업 실행에는 연결된 PC가 필요합니다.</p>
+ <summary>회의 · 프로젝트 <span id="phBadge">통합 3.1</span></summary>
+ <p class="room30">PC와 휴대폰의 프로젝트를 한곳에서 확인합니다. 작업을 진행하려면 PC 연결이 필요합니다.</p>
  <p id="phHello" role="status">계정별 보관함 확인 중</p>
  <div id="phNav" role="group" aria-label="웹 회의 보기">
   <button type="button" id="phCurrent" aria-pressed="true" aria-controls="phChat">채팅</button>
@@ -1665,7 +1673,7 @@ const bridge28=(()=>{
   return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');
  }
  async function restore(rows){
-  const key=vault?.key,out=rows.filter(m=>!/^A(O17|O27|X27|O28)-/.test(m.request_id));
+  const key=vault?.key,out=rows.filter(m=>!/^A(O17|O27|X27|O28|O31)-/.test(m.request_id));
   for(const m of out){
    const control=rows.find(c=>c.request_id==='AO28-'+m.id);
    if(!control&&!m.turns.some(t=>t.reply?.startsWith('AO28R.')))continue;
@@ -1989,6 +1997,153 @@ const phone=(()=>{
  function block(el,kind,text,cls){
   const node=document.createElement(kind);node.className=cls||'';node.textContent=text;el.append(node);return node;
  }
+ 
+ const lanes31=['gemini','claude','muse','pickle','hark','gpt'];
+ let space31=[],pending31='',notice31='',at31=0,active31='',serial31=0,unverified31=false;
+ const forms31=new Map();
+ const statuses31={decided:[0,'1차 결정 완료'],discussing:[1,'교차 토론 중'],planned:[2,'배정 승인 대기'],working:[3,'제작 중'],review:[4,'검수 대기'],complete:[5,'작업 완료'],unknown:[0,'응답 확인 필요 · 재전송 금지'],blocked:[0,'중단됨'],incomplete:[0,'일부 회신 누락'],pending:[0,'의견 수집 중'],linked:[0,'프로젝트로 연결됨']};
+ const titles31={discuss:'교차 토론 시작',approve:'배정 승인하고 제작 시작',finish:'검수 후 완료',feedback:'내 의견으로 수정 요청',repair:'보완 검수 요청',retryFlow:'남은 작업 재개',new:'이 프로젝트에서 회의 시작'};
+ const show31=m=>statuses31[m.state]||[0,'확인 대기'];
+ const busy31=()=>!!pending31||space31.some(p=>p.items.some(m=>['working','discussing','pending'].includes(m.state)));
+ async function decode31(rows,key){
+  const projects=new Map(),wait=new Map(),acks=new Map();
+  let at=0,broken=false;
+  for(const row of rows.filter(r=>/^AO31-/.test(r.request_id)).reverse()){
+   const rid=row.request_id.slice(5);
+   if(!/^[a-f0-9]{32}$/.test(rid)||String(row.plan)!==String(lanes31)||!row.topic.startsWith('AO31Q.'))throw Error();
+   const h=await cipher(key,'workspace',rid,row.topic.slice(6),true);
+   if(h.op==='cmd')wait.set(rid,h.created);
+   const ts=row.turns;
+   if(ts.length>6||ts.some((t,i)=>t.agent!==lanes31[i]||!/^AO31R\.[1-6]\./.test(t.reply)))throw Error();
+   for(let i=0;i<ts.length;){
+    const n=+ts[i].reply[6];
+    if(i+n>ts.length){broken=true;break}
+    const b=unpackBytes(ts.slice(i,i+n).map(t=>t.reply.slice(8)).join(''));
+    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode('workspace31/'+rid+'/'+i)},key,b.slice(12));
+    const bytes=await streamBytes(new Uint8Array(raw),new DecompressionStream('gzip'),480000);
+    const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    for(const [id,name] of Object.entries(doc.names)){
+     if(!/^[0-9a-f]{24,32}$/.test(id)||typeof name!=='string')throw Error();
+     if(!projects.has(id))projects.set(id,{id,items:[]});
+     projects.get(id).name=name==='모바일 회의실'?'공용 회의 기록':name;
+    }
+    for(const [pid,m] of doc.edits){
+     const p=projects.get(pid);
+     if(!p||!/^[a-f0-9]{24,32}$/.test(m.id)||!/^[a-f0-9]{32}$/.test(m.version)||!Array.isArray(m.actions)||!m.plan.every(r=>lanes31.includes(r)))throw Error();
+     p.items=p.items.filter(k=>k.id!==m.id);p.items.push(m);
+    }
+    for(const [id,s] of Object.entries(doc.ack)){acks.set(id,s);wait.delete(id)}
+    at=doc.at;broken=false;i+=n;
+   }
+  }
+  for(const p of projects.values())p.items.sort((a,b)=>String(b.created).localeCompare(a.created));
+  return {projects:[...projects.values()].reverse(),at,wait,acks,broken};
+ }
+ async function issue31(b,p,m,action,value=''){
+  if(!active()||!ready||sending||pending31||unverified31||!b.isConnected||b.disabled||receive)return;
+  if(count>=50){txt('phStatus','웹 보관함 50건 · PC에서 계속하세요.');return}
+  const cmd={pid:p.id,id:m?.id||'',version:m?.version||'',action,text:value.trim()};
+  if(['feedback','new'].includes(action)&&!cmd.text)return;
+  if(!window.confirm(p.name+' · '+(m?.title||'새 회의')+'\n'+titles31[action]+'\n'+(action==='finish'?'현재 통합본을 확정하고 저장합니다.':action==='new'?'Gemini, Claude, GPT가 안건을 검토합니다. 이전 원문과 메모는 자동 전달하지 않습니다.':'연결된 PC에 요청을 보냅니다. '+(m?.public?'공개 중계 작업입니다. 개인 정보를 입력하지 마세요.':''))))return;
+  const g=generation,rid=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+  const prior=token;
+  sending=true;b.disabled=true;
+  try{
+   const topic='AO31Q.'+await cipher(vault.key,'workspace',rid,{op:'cmd',created:now(),cmd});
+   if(g!==generation||!active()||token!==prior)return;
+   if(topic.length>2000){txt('phStatus','전송 크기를 초과했습니다. 내용을 줄여 주세요.');return}
+   const limit=requestTimeout(75000);
+   pending31=rid;notice31='PC 접수 확인 중 · 다시 누르지 마세요.';txt('phStatus',notice31);
+   try{await postDesk('start',{kind:'routine',request_id:'AO31-'+rid,plan:lanes31,topic},limit.signal)}
+   finally{limit.end()}
+  }catch{if(g===generation)txt('phStatus','접수 확인 중 · 같은 요청을 반복하지 마세요.')}
+  finally{if(g===generation){sending=false;b.disabled=false;await refresh()}}
+ }
+ function form31(area,p,m,action,seed=''){
+  const id=[p.id,m?.id,m?.version,action].join('/');
+  const box=block(area,'details','');block(box,'summary',action==='new'?(seed?'다음 업무 초안 만들기':'이 프로젝트에 새 안건'):'내 의견으로 수정 요청');
+  const lab=block(box,'label',action==='new'?'새 안건 · Gemini, Claude, GPT':'수정하고 싶은 내용');
+  const v=block(lab,'textarea','');v.rows=4;v.maxLength=action==='new'?380:300;
+  v.value=forms31.get(id)??seed.slice(0,v.maxLength);
+  const tip=block(box,'p','');
+  const go=block(box,'button',action==='new'?titles31.new:'의견 보내고 다시 논의','phAction');go.type='button';
+  v.oninput=()=>{
+   forms31.set(id,v.value);
+   tip.textContent=v.value.length+' / '+v.maxLength+'자 · '+(action==='new'?'기존 메모나 원문은 자동 전송하지 않습니다.':(m.public?'공개 중계에 전달됩니다. ':'')+'이전 결과를 보관하고 새 배정안을 다시 승인합니다.');
+   go.disabled=!!(pending31||unverified31||count>=50||!v.value.trim()||v.value.length>v.maxLength||enc.encode(JSON.stringify(v.value)).length>1120);
+  };v.oninput();
+  go.onclick=()=>issue31(go,p,action==='new'?null:m,action,v.value);
+  return {v,box};
+ }
+ function workspaceCard31(p,m){
+  const a=document.createElement('article');
+  a.dataset.rid='ws-'+p.id+(m?.id||'');a.dataset.ws=p.id;a.dataset.project='1';a.dataset.topic=m?.title||p.name;
+  const [n,state]=m?show31(m):[0,'새 안건 대기'];
+  block(a,'h3',state);const area=block(a,'section','','p29');
+  const home=block(area,'button','← 모든 프로젝트','phCancel');home.type='button';
+  home.onclick=()=>{active31='';projectTab.onclick()};
+  block(area,'small',p.name+'  /  '+(m?new Date(m.created).toLocaleDateString('ko-KR'):''));
+  block(area,'b',m?.title||p.name);
+  if(!m){form31(area,p,null,'new');return a}
+  const track=block(area,'div','','pTrack');
+  ['기획','배정','승인','제작','검수'].forEach((k,i)=>block(track,'span',(i<n?'✓ ':'')+k,i<n?'met':i===n&&n?'doing':''));
+  block(area,'strong',(n?n+' / 5 완료 · ':'')+state,'status30');
+  const guide={planned:'담당 업무를 확인한 뒤 승인하거나 수정 의견을 남기세요.',review:'통합본을 읽고 작업을 완료하거나 수정 의견을 남기세요.',complete:'완성본을 확인하거나 다음 업무를 시작할 수 있습니다.',working:'모델별 제출물을 모은 뒤 GPT가 통합본을 만듭니다.',discussing:'교차 의견을 모아 업무를 배정하고 있습니다.',unknown:'응답이 확인되지 않았습니다. 중복 전송을 막기 위해 재실행을 잠갔습니다.'};
+  block(area,'p',notice31||(unverified31?'동기화 확인 중 · 작업 대기':pending31?'PC에서 요청을 확인하는 중입니다.':m.title.startsWith('보호된 안건')?'비공개 자료가 포함되어 PC에서 내용을 확인할 수 있습니다.':guide[m.state]||'아래에서 안건과 진행 상태를 확인하세요.'));
+  block(area,'small',format(m.plan)+' · '+(m.public?'공개 중계 참여':'개인 작업')+(m.tag?' · '+m.tag:''));
+  if(m.comment)block(area,'p','내 의견 · '+m.comment,'mine30');
+  function moreText(name,value,open=false){
+   const fold=block(area,'details','');block(fold,'summary',name);block(fold,'p',value,'phReply');fold.open=open;return fold;
+  }
+  if(m.summary)moreText('원회의와 GPT 결정 보기',m.summary);
+  if(Object.keys(m.assignments).length){
+   const team=block(area,'details','');block(team,'summary','모델별 업무 · '+Object.keys(m.assignments).length+'명');
+   for(const r of m.plan){
+    if(m.assignments[r]){author(team,r,'담당');block(team,'p',m.assignments[r],'phReply')}
+   }
+  }
+  if(Object.keys(m.reviews).length){
+   const detail=block(area,'details','');block(detail,'summary',(n>=4?'모델별 작업물':'교차 의견')+' · '+Object.keys(m.reviews).length+'건');
+   for(const r of m.plan)if(m.reviews[r])speech(detail,r,n>=4?'원고':'의견',m.reviews[r]);
+  }
+  if(m.text){
+   moreText(n===5?'완성본 보기':n===4?'GPT 통합본 검토':'담당 업무와 계획',m.text,n===4);
+   if(n===5){const download=block(area,'button','GPT 통합본 저장 · TXT','phCancel');download.type='button';download.onclick=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',m.text],{type:'text/plain;charset=utf-8'}));a.download='AI-Office-'+m.tag+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+   }}
+  }
+  const form=m.actions.includes('feedback')?form31(area,p,m,'feedback'):null;
+  for(const action of m.actions){
+   if(action==='feedback'||!Object.hasOwn(titles31,action))continue;
+   const b=block(area,'button',titles31[action],'phAction');b.type='button';b.disabled=!!(pending31||unverified31||count>=50);
+   b.onclick=()=>{if(form?.v.value.trim()){form.box.open=true;form.v.focus();txt('phStatus','작성한 의견을 먼저 보내거나 지워 주세요.');return}return issue31(b,p,m,action)};
+  }
+  if(n===5)form31(area,p,m,'new','이전 결과 '+m.tag+'\n'+m.text.slice(0,190)+'\n\n다음 업무\n');
+  if(count>=50)block(area,'p','웹 보관함 50건 · PC에서 계속하세요.');
+  return a;
+ }
+ function groups31(q,cards){
+  const el=document.createElement('section');el.className='ws31';
+  const header=block(el,'div','','wsHead');block(header,'strong','전체 프로젝트 '+space31.length);
+  const refreshBtn=block(header,'button','새로고침','phCancel');refreshBtn.type='button';refreshBtn.onclick=()=>refresh();
+  block(el,'small',unverified31?'동기화 확인 중':pending31?'PC 접수 확인 중':(at31?'마지막 변경 '+new Date(at31*1000).toLocaleString('ko-KR'):'PC 연결 대기')+' · 보관함 '+count+' / 50');
+  for(const p of space31){
+   const matches=cards.filter(c=>c.dataset.ws===p.id&&(!q||c.textContent.toLowerCase().includes(q)));
+   if(!matches.length)continue;
+   const group=block(el,'details','');group.open=!!q||active31===p.id;
+   group.ontoggle=()=>{if(group.open)active31=p.id;else if(active31===p.id)active31=''};
+   const head=block(group,'summary','');block(head,'strong',p.name);
+   const rows=p.items.filter(m=>m.state!=='linked'),done=rows.filter(m=>m.state==='complete').length;
+   block(head,'small',rows.length?'안건 '+rows.length+' · 완료 '+done+' · '+show31(rows[0])[1]:'새 안건 대기');
+   for(const c of matches){
+    const row=block(group,'button','','phRecord');row.type='button';block(row,'b',c.dataset.topic);block(row,'small',c.children[0].textContent);
+    row.onclick=()=>{selected=c.dataset.rid;active31=p.id;more=writing=false;history();list.scrollTop=0;list.focus()};
+   }
+   if(rows.length)form31(group,p,null,'new');
+  }
+  return el;
+ }
+
  const plans29=new Map(),isProject=k=>['project','project5','project6'].includes(k);
  function currentRound(trail,initial){
   const old=[];let cur=initial;
@@ -2236,8 +2391,8 @@ const phone=(()=>{
   const out=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:a},key,enc.encode(JSON.stringify(value)));
   return packBytes(Uint8Array.from([...iv,...new Uint8Array(out)]));
  }
- async function streamBytes(data,codec){
-  const reader=new Blob([data]).stream().pipeThrough(codec).getReader(), out=new Uint8Array(65000);
+ async function streamBytes(data,codec,max=65000){
+  const reader=new Blob([data]).stream().pipeThrough(codec).getReader(), out=new Uint8Array(max);
   let size=0;
   for(;;){
    const {value,done}=await reader.read();
@@ -2324,7 +2479,7 @@ const phone=(()=>{
  let more=false,selected='',writing=false,projectsOnly=false;
  const projectTab=$('phProjects');
  function focus29(id){selected=id;box.open=true;more=writing=false;changePhoneView(true);history();box.scrollIntoView({block:'start'});list.scrollTop=0;}
- projectTab.onclick=()=>{find.value='';more=projectsOnly=true;history()};
+ projectTab.onclick=()=>{find.value='';more=projectsOnly=true;history();if(space31.length)refresh()};
  function author(el,r,label){
   const head=block(el,'strong','','phAuthor');
   if(typeof officeMark==='function')head.append(officeMark(r));
@@ -2343,6 +2498,7 @@ const phone=(()=>{
  }
  function history(){
   const cards=[...list.children];
+  projectTab.textContent=space31.length?'프로젝트 '+space31.length:'프로젝트';
   if(!cards.some(el=>el.dataset.rid===selected))selected=cards[0]?.dataset.rid||'';
   archive.hidden=!more;chat.hidden=more;
   compose.hidden=receive||more||!!selected&&!writing;
@@ -2351,13 +2507,14 @@ const phone=(()=>{
   $('phNew').textContent=writing?'대화로':'＋ 새 안건';
   $('phCurrent').setAttribute('aria-pressed',String(!more));
   older.setAttribute('aria-pressed',String(more&&!projectsOnly));projectTab.setAttribute('aria-pressed',String(more&&projectsOnly));
-  older.textContent='기록 '+cards.length;
+  older.textContent='기록 '+cards.filter(el=>!el.dataset.ws||el.dataset.original).length;
   const q=find.value.trim().toLowerCase();
   const items=[];
+  if(more&&projectsOnly&&space31.length)items.push(groups31(q,cards));
   for(const el of cards){
    const chosen=el.dataset.rid===selected;
    el.hidden=!chosen;
-   if(!more||projectsOnly&&!el.dataset.project||q&&!el.textContent.toLowerCase().includes(q))continue;
+   if(!more||el.dataset.ws&&(projectsOnly||!el.dataset.original)||projectsOnly&&!el.dataset.project||q&&!el.textContent.toLowerCase().includes(q))continue;
    const row=document.createElement('button');row.className='phRecord';
    row.type='button';row.setAttribute('aria-current',String(chosen));
    block(row,'b',el.dataset.topic.length>100?el.dataset.topic.slice(0,100)+'…':el.dataset.topic);
@@ -2379,7 +2536,23 @@ const phone=(()=>{
   const cards=new Map([...list.children].map(el=>[el.dataset.rid,el]));
   const nearEnd=!list.clientHeight||list.scrollHeight-list.scrollTop-list.clientHeight<60;
   const roots=tasks.filter(t=>!t.x.root);
+  const byTag=new Map(),wsCards=[];
+  for(const project of space31){
+   const self=project.items.filter(m=>m.state!=='linked');
+   for(const m of self.length?self:[null]){
+    const id='ws-'+project.id+(m?.id||''),old=cards.get(id);
+    const sig=JSON.stringify([project.name,m,pending31,notice31,unverified31,count>=50]);
+    const a=old&&versions.get(old)===sig?old:workspaceCard31(project,m);
+    versions.set(a,sig);wsCards.push(a);
+    if(m?.originTag)byTag.set(m.originTag,a);
+   }
+  }
   const out=roots.map(({x,result})=>{
+   const match=byTag.get(result?.gpt?.match(/\bAO-[0-9A-F]{8}\b/)?.[0]);
+   if(match){
+    if(selected===x.rid)selected=match.dataset.rid;
+    match.dataset.original=x.rid;match.dataset.date=new Date(x.created*1000).toLocaleDateString('ko-KR');return match;
+   }
    const d=document.createElement('article'),s=document.createElement('h3');
    const old=cards.get(x.rid),trail=tasks.filter(t=>t.x.root===x.rid);
    const key=JSON.stringify([x,result,trail,ready,sending,outstanding,pendingMobile(),count>=50,now()-x.created>=604800,now()-x.created>=600,trail.some(t=>!t.result&&now()-t.x.created>=600)]);
@@ -2399,11 +2572,12 @@ const phone=(()=>{
    if(s.dataset.missing)s.textContent='회신 누락 · '+s.textContent;
    return d;
   });
+  for(const card of wsCards)if(!out.includes(card))out.push(card);
   const changed=list.children.length!==out.length||out.some((el,i)=>el!==list.children[i]);
   if(changed)list.replaceChildren(...out);
-  history();
+  if(changed||!(more&&projectsOnly&&space31.length))history();
   if(changed&&nearEnd&&!more&&!list.hidden){if(out.find(e=>e.dataset.rid===selected)?.dataset.project)list.scrollTop=0;else jump()}
-  txt('phBadge',receive?'PC 수신용':'웹');
+  txt('phBadge',receive?'PC 수신용':'통합 3.1');
   preview();
  }
  function pump(){
@@ -2486,6 +2660,22 @@ const phone=(()=>{
    const full=found.find(r=>r.x.action==='full'&&r.x.root===t.x.root&&r.x.tag===t.step.tag&&r.step?.phase===t.step.phase);
    if(full)t.step=full.step;
   }
+  if(!receive){
+   const serial=++serial31;
+   try{
+    const ws=await decode31(rows,key);
+    if(g!==generation||!active()||serial!==serial31)return;
+    if(ws.at>=at31){
+     if(ws.acks.has(pending31)){
+      const ack=ws.acks.get(pending31);
+      notice31=ack==='blocked'?'PC에서 요청을 거절했습니다. 최신 단계와 연결 및 사용 한도를 확인하세요.':ack==='unknown'?'접수 여부를 확인할 수 없습니다. 재전송하지 마세요.':'';
+      pending31='';
+     }
+     if(!pending31&&ws.wait.size)pending31=ws.wait.keys().next().value;
+     space31=ws.projects;at31=ws.at;unverified31=ws.broken;
+    }
+   }catch{unverified31=true;failed++}
+  }
   count=rows.length;tasks=found;ready=!failed;
   readAt=now();
   if(!receive){
@@ -2550,7 +2740,7 @@ const phone=(()=>{
  }
  function reset(){
   if(channel){channel.postMessage({kind:'end'});channel.close();}
-  plans29.clear();projectsOnly=false;flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
+  space31=[];pending31=notice31=active31='';at31=0;unverified31=false;forms31.clear();serial31++;plans29.clear();projectsOnly=false;flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
   reading=ready=sending=false;$('phAgree').checked=false;$('phTextNote').textContent='';box.hidden=true;autoMuse.checked=false;$('phText').value='';list.replaceChildren();writing=more=false;selected=find.value='';history();txt('phStatus','');
  }
  function start(){
@@ -2584,7 +2774,7 @@ const phone=(()=>{
  },15000);
  function poll(){
    if(active()&&!receive&&!sending&&!document.hidden&&now()-readAt>=8&&
-      (!ready||outstanding||tasks.some(t=>!t.result&&now()-t.x.created<3600)||now()-readAt>=75))refresh();
+      (!ready||outstanding||busy31()||tasks.some(t=>!t.result&&now()-t.x.created<3600)||now()-readAt>=30))refresh();
  }
  window.addEventListener('offline',()=>{if(active()){ready=false;preview();txt('phStatus','오프라인입니다. 연결이 돌아오면 결과만 다시 확인합니다.')}});
  window.addEventListener('online',()=>{if(active()&&box.open&&!document.hidden)refresh()});
