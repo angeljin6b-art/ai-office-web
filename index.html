@@ -695,7 +695,10 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 #phone17 #phText{display:block;width:100%;box-sizing:border-box;min-height:92px;font-size:16px;padding:10px;border-radius:12px;margin:6px 0;border:1px solid #6181a1;background:#0d1826;color:white}
 #phone17 #phSeats{display:flex;gap:6px;flex-wrap:wrap}
 #phone17 #phSeats label{display:flex;align-items:center;min-height:44px;padding:2px 9px;gap:6px;border:1px solid #466181;border-radius:12px;cursor:pointer}
-#phone17 #phSeats input{width:18px;height:18px;accent-color:#98f1d6}
+#phone17 #phRelay{border:1px solid #9f8250;background:#322b22;border-radius:12px;padding:0 12px;margin:8px 0}
+#phone17 #phRelay label{display:flex;gap:8px;min-height:44px;align-items:center;font-weight:700;cursor:pointer}
+#phone17 #phRelay small{margin-top:0;color:#ffe3ab}
+#phone17 #phRelay input,#phone17 #phSeats input{width:18px;height:18px;accent-color:#98f1d6}
 #phone17 #phSeats label:has(:checked){background:#244c4b;border-color:#75dbba}
 #phone17 button{min-height:44px;max-width:100%;width:100%;margin:6px 0}
 #phone17 #phSend{background:#a0f0d4;color:#06281e;font-weight:bold}
@@ -805,10 +808,15 @@ html.phFocused #desk #phStatus:empty{display:none}
  <p>PC 회의실에서 <b>모바일 연결 및 설정 → 상시 수신 연결</b>을 처음 한 번만 선택하세요. 상시 수신은 Windows 로그인 후 브라우저를 닫아도 유지됩니다. PC 로그인은 최대 30일 뒤 갱신하세요. 브라우저 수신은 시간 제한 없이 두 탭을 열어 두는 동안 유지됩니다. PC 전원과 인터넷이 필요합니다.</p>
  <p>휴대폰에서는 이 웹 주소를 열고 PC 수신 탭과 같은 계정으로 로그인하세요. 다른 와이파이나 이동통신망에서도 이 주소를 이용하세요. PC 전용 주소는 휴대폰에서 열리지 않습니다.</p>
  </details>
- <label for="phText">공개 가능한 안건 · 350자 이내</label>
+ <label for="phText" id="phLimit">공개 가능한 안건 · 350자 이내</label>
  <textarea id="phText" rows="3" maxlength="350" autocomplete="off" spellcheck="false" placeholder="개인정보와 기밀은 제외하세요."></textarea>
  <div id="phSeats"></div>
- <small>선택한 모델이 검토하고 GPT가 종합합니다. PC의 프로젝트 기억은 제외합니다. 추가 모델은 PC에서 전용 앱 연결과 한도 확인이 필요합니다. Claude는 직접 관리합니다. 1차 결정 아래에서 교차 토론을 시작하세요. 업무 배정과 최종 결과는 직접 확인한 뒤 확정합니다.</small>
+ <div id="phRelay" hidden>
+  <label><input id="phAutoMuse" type="checkbox" autocomplete="off" aria-describedby="phRelayNote" disabled>뮤즈 자동 중계</label>
+  <small id="phRelayNote">선택하면 안건과 회의 내용이 뮤즈·피클 공용 중계함에 평문으로 전달됩니다. 민감정보가 없는 공개 안건만 입력하세요. 프로젝트 기억은 제외합니다. 뮤즈 사용률이 95% 이상이거나 한도를 확인할 수 없으면 중지합니다.</small>
+ </div>
+ <small id="phFiles" hidden></small>
+ <small>선택한 모델이 검토하고 GPT가 종합합니다. 프로젝트 기억은 제외하며 Claude 한도는 직접 관리하세요. 1차 결정 후 교차 토론을 시작하고 배정과 결과를 확인해 확정하세요.</small>
  <p id="phPreview"></p>
  <button type="button" id="phSend" disabled>PC에 회의 요청</button>
  </div>
@@ -1874,13 +1882,25 @@ const phone=(()=>{
   const out=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:a},key,enc.encode(JSON.stringify(value)));
   return packBytes(Uint8Array.from([...iv,...new Uint8Array(out)]));
  }
+ const relayPrefix='공개중계 ',autoMuse=$('phAutoMuse');
+ const draft=()=>$('phText').value.trim().normalize('NFC');
+ const withoutPrefix=t=>t.startsWith(relayPrefix)?t.slice(relayPrefix.length).trimStart():t;
  function preview(){
-  const topic=$('phText').value.trim().normalize('NFC'), p=plan();
-  const same=tasks.find(({x})=>x.topic===topic && String(x.plan)===String(p));
+  const raw=draft(),p=plan(),muse=p.includes('muse')&&!receive;
+  $('phRelay').hidden=autoMuse.disabled=!muse;
+  if(!muse)autoMuse.checked=false;
+  const relay=muse&&autoMuse.checked, limit=relay?350-relayPrefix.length:350;
+  const extra=p.filter(a=>a==='pickle'||a==='hark');
+  const fileNote=[muse&&!relay?'뮤즈는 PC 파일 교환과 한도 확인이 필요합니다.':'',extra.length?extra.map(a=>roles[a][0]).join('·')+' 자동 연결 미확인 · PC 파일 교환과 한도 확인이 필요합니다.':''].filter(Boolean).join(' ');
+  $('phFiles').hidden=!fileNote;txt('phFiles',fileNote);
+  txt('phLimit','공개 가능한 안건 · '+limit+'자 이내');
+  const subject=relay?withoutPrefix(raw):raw,topic=relay?relayPrefix+subject:subject;
+  const reserved=/^[\s\u001c-\u001f\u0085]*공개중계(?:\s|$)/.test(subject.normalize('NFKC'));
+  const same=tasks.find(({x})=>!x.root&&withoutPrefix(x.topic)===subject && String(x.plan)===String(p));
   const unsafe=/(?:@|https?:|file:|[a-z]:[\\/]|(?:\+82|01[016789])[- .]?\d{3,4}[- .]?\d{4}|\d{6}[- ]?[1-8]\d{6}|(?:\d[. -]?){13,}|[a-z0-9_+=/-]{40,}|비밀번호|인증번호|bearer\s|sk-[\w-]{10,}|api[_ -]?key|password|token\s*[:=])/i.test(topic.normalize('NFKC'));
-  const err=navigator.onLine===false?'인터넷 연결을 확인하세요.':!ready?'목록 확인 중':!active()?'계정 확인 필요':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
-  txt('phPreview',err||format(p)+' · 기억 제외');
-  $('phSend').disabled=!!err || !!outstanding || sending || receive || !topic || topic.length>350;
+  const err=navigator.onLine===false?'인터넷 연결을 확인하세요.':!ready?'목록 확인 중':!active()?'계정 확인 필요':reserved?'안건 앞의 ‘공개중계’를 지워 주세요. 자동 중계 시에만 붙는 문구입니다.':subject.length>limit?'안건을 '+limit+'자 이내로 줄여 주세요.':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
+  txt('phPreview',err||format(p)+' · 기억 제외'+(relay?' · 평문 중계 '+subject.length+'/'+limit+'자':''));
+  $('phSend').disabled=!!err || !!outstanding || sending || receive || !subject || topic.length>350;
   return {topic,plan:p};
  }
  const list=$('phList'),older=$('phOlder'),find=$('phFind'),versions=new WeakMap();
@@ -2002,7 +2022,10 @@ const phone=(()=>{
   if(outstanding&&!found.some(t=>t.x.rid===outstanding))txt('phStatus','접수 확인 중 · 결과를 다시 조회합니다.');
   if(failed)txt('phStatus','읽을 수 없는 요청이 있어 새 요청을 중지했습니다.');
   if(outstanding && found.some(t=>t.x.rid===outstanding)){
-   if(candidate&&$('phText').value.trim().normalize('NFC')===candidate.topic)$('phText').value='';
+   if(candidate){
+    if(draft()===candidate.input)$('phText').value='';
+    autoMuse.checked=false;
+   }
    outstanding=null;candidate=null;if(!failed)txt('phStatus','서버 접수 완료 · 아래에서 결과를 확인하세요.');
   }
   render();pump();
@@ -2017,14 +2040,14 @@ const phone=(()=>{
   finally{deadline.end();if(g===generation)reading=false}
  }
  async function send(){
-  const data=preview();if($('phSend').disabled||!active())return;
+  const data=preview(),input=draft();if($('phSend').disabled||!active())return;
   sending=true;preview();const g=generation;
   try{
    if(!candidate||candidate.topic!==data.topic||String(candidate.plan)!==String(data.plan)){
     const rid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''), x={rid,created:now(),...data};
     const topic='AO17Q.'+await cipher(vault.key,'request',rid,x);
     if(!active()||g!==generation||topic.length>2000)throw Error();
-    candidate={...data,rid,packet:{kind:'routine',request_id:'AO17-'+rid,plan:['gpt'],topic}};
+    candidate={...data,input,rid,packet:{kind:'routine',request_id:'AO17-'+rid,plan:['gpt'],topic}};
    }
    outstanding=candidate.rid;
    const deadline=requestTimeout(75000);
@@ -2037,7 +2060,7 @@ const phone=(()=>{
  function reset(){
   if(channel){channel.postMessage({kind:'end'});channel.close();}
   flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
-  reading=ready=sending=false;box.hidden=true;$('phText').value='';list.replaceChildren();more=false;history();txt('phStatus','');
+  reading=ready=sending=false;box.hidden=true;autoMuse.checked=false;$('phText').value='';list.replaceChildren();more=false;history();txt('phStatus','');
  }
  function start(){
   if(DEMO||!token||!vault||session===token)return;
@@ -2056,7 +2079,7 @@ const phone=(()=>{
   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id='ph_'+a;
   input.checked=a==='gemini'||a==='claude';input.onchange=preview;label.append(input,roles[a][0]);$('phSeats').append(label);
  }
- $('phText').oninput=preview;$('phSend').onclick=send;$('phRead').onclick=refresh;
+ autoMuse.onchange=preview;$('phText').oninput=preview;$('phSend').onclick=send;$('phRead').onclick=refresh;
  box.ontoggle=()=>{if(box.open)refresh()};
  window.addEventListener('pagehide',reset);
  window.addEventListener('pageshow',e=>{if(e.persisted)start()});
