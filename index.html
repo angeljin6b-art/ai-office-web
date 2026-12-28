@@ -801,7 +801,7 @@ html.phFocused #desk #phStatus:empty{display:none}
  <p id="phHello" role="status">계정별 보관함 확인 중</p>
  <div id="phCompose">
  <details id="phSetup"><summary>PC 연결 및 외부 접속 방법</summary>
- <p>PC 회의실에서 <b>모바일 연결 및 설정 → 상시 수신 연결</b>를 선택하세요. 상시 수신은 Windows 로그인 후 브라우저를 닫아도 유지됩니다. PC 로그인은 최대 30일 뒤 갱신하세요. 브라우저 수신은 시간 제한 없이 두 탭을 열어 두는 동안 유지됩니다. PC 전원과 인터넷이 필요합니다.</p>
+ <p>PC 회의실에서 <b>모바일 연결 및 설정 → 상시 수신 연결</b>을 처음 한 번만 선택하세요. 상시 수신은 Windows 로그인 후 브라우저를 닫아도 유지됩니다. PC 로그인은 최대 30일 뒤 갱신하세요. 브라우저 수신은 시간 제한 없이 두 탭을 열어 두는 동안 유지됩니다. PC 전원과 인터넷이 필요합니다.</p>
  <p>휴대폰에서는 이 웹 주소를 열고 PC 수신 탭과 같은 계정으로 로그인하세요. 다른 와이파이나 이동통신망에서도 이 주소를 이용하세요. PC 전용 주소는 휴대폰에서 열리지 않습니다.</p>
  </details>
  <label for="phText">공개 가능한 안건 · 350자 이내</label>
@@ -1870,7 +1870,7 @@ const phone=(()=>{
   const out=roots.map(({x,result},i)=>{
    const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
    d.dataset.rid=x.rid;d.open=expanded.has(x.rid)||!i;
-   const status=result?labels[result.state]:(now()-x.created<600?'PC 접수 대기':'최초 접수 기한 종료 · PC 기록 확인');
+   const status=result?labels[result.state]:(now()-x.created<600?'서버 접수 · 결과 대기':'최초 접수 기한 종료 · PC 기록 확인');
    s.textContent=status+' · '+x.topic.slice(0,34);
    p.textContent=new Date(x.created*1000).toLocaleString('ko-KR')+'\n'+format(x.plan)+'\n'+x.topic+(result?.gpt?'\n\nGPT 결정안\n'+result.gpt:'');
    d.append(s,p);drawSteps(d,s,x,result);return d;
@@ -1939,9 +1939,9 @@ const phone=(()=>{
    const age=waiting?now()-waiting.x.created:0;
    $('phHello').dataset.level=waiting&&age>=45?'wait':'ok';
    txt('phHello',waiting?(age>=600?'최초 접수 기한 종료 · PC 기록을 확인하세요. 처리 중일 수 있어 추가 요청은 삼가세요.':
-    age>=45?'결과 대기 중 · PC 전원과 수신 설정을 확인하세요. 결과를 자동 조회합니다.':
+    age>=45?'결과를 자동으로 확인 중입니다. 다시 보내지 마세요.':
     '서버 접수됨 · PC의 응답을 기다리고 있습니다. 결과를 자동 조회합니다.'):
-    '계정 확인됨 · PC에서 상시 수신 또는 브라우저 수신을 켜세요.');
+    '계정 확인됨 · 상시 수신을 연결했다면 PC 브라우저를 닫아도 됩니다.');
    if(!failed&&!outstanding&&!sending)txt('phStatus',tasks.length?'마지막 조회 '+new Date().toLocaleTimeString('ko-KR'):'아직 모바일 회의가 없습니다.');
   }
   if(outstanding&&!found.some(t=>t.x.rid===outstanding))txt('phStatus','접수 확인 중 · 결과를 다시 조회합니다.');
