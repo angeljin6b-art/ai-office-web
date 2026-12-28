@@ -1952,7 +1952,7 @@ function officeMark(role){
   icon.append(svg);return icon;
 }
 const phone=(()=>{
- const actions=['discuss','approve','finish','check','project','repair'], phases=['planned','review','complete','complete','planned','review'];
+ const actions=['discuss','approve','finish','check','project','repair','full'], phases=['planned','review','complete','complete','planned','review'];
  const prompts=['교차 토론과 업무 배정 시작','배정 승인하고 작업 시작','결과 확인 후 완료'];
  const waitingFor=['교차 토론과 업무 배정 대기','담당자 작업과 GPT 종합 대기','완료 기록 대기'];
  const stops=['배정 승인 대기','최종 결과 확인 대기','작업 완료'];
@@ -2106,6 +2106,14 @@ const phone=(()=>{
      block(d,'p','PC에서 완료한 결과입니다. 전문과 제외 내역은 PC에서 확인하세요. '+saved.tag,'phNotice');
     }else{
      status('본문 일부 생략 · PC 완료 미확인');
+     if(d.dataset.project&&!receive&&ready&&count<50&&now()-x.created<604800&&typeof DecompressionStream==='function'){
+      const existing=trail.find(t=>t.x.action==='full'&&t.x.tag===tag);
+      if(!existing){
+       block(d,'p','PC 2.9.2 이상에서 저장된 원문을 압축해 불러옵니다. 모델 호출 없이 보관함 한 칸을 사용합니다.','phNotice');
+       const read=block(d,'button','저장된 전체 본문 불러오기','phAction');read.type='button';read.disabled=!!(sending||outstanding);
+       read.onclick=()=>advance(read,x.rid,'full',tag);
+      }else block(d,'p',existing.result?'압축 한도 또는 연결 상태를 PC에서 확인하세요.':'저장된 원문을 불러오는 중입니다.','phNotice');
+     }
      block(d,'p','PC에서 전문을 검토하고 완료한 뒤 상태만 확인하세요. 모델 호출 없이 보관함 1건을 사용합니다.','phNotice');
      if(checks.some(t=>!t.result))block(d,'p','PC 확인 요청 접수 · 재전송하지 마세요.','phNotice');
      else if(!receive&&ready&&count<50&&now()-x.created<604800){
@@ -2120,7 +2128,7 @@ const phone=(()=>{
  }
  async function advance(b,root,action,tag,extra={}){
   if(receive||!active()||!ready||sending||outstanding||(['project','discuss','approve','repair'].includes(action)&&pendingMobile())||count>=50||navigator.onLine===false||
-     b.disabled||b.isConnected===false||(action==='check'?tasks.some(t=>t.x.root===root&&t.x.action===action&&!t.result):tasks.some(t=>t.x.root===root&&t.x.action===action)))return;
+     b.disabled||b.isConnected===false||(action==='check'?tasks.some(t=>t.x.root===root&&t.x.action===action&&!t.result):tasks.some(t=>t.x.root===root&&t.x.action===action&&(action!=='full'||t.x.tag===tag))))return;
   const g=generation;
   b.disabled=sending=true;b.textContent='접수 중…';preview();
   try{
@@ -2375,7 +2383,18 @@ const phone=(()=>{
      result=await cipher(key,'result',rid,r.slice(6),true);
      if(!['done','blocked','unknown'].includes(result.state)||typeof result.gpt!=='string')throw Error();
     }else if(m.status!=='waiting'||m.turns.length)throw Error();
-    const step=x.root&&result?.state==='done'?readStep(x,result):null;
+    let step=null;
+    if(x.root&&result?.state==='done'){
+     if(x.action==='full'){
+      if(!result.gpt.startsWith('AO29Z.'))throw Error();
+      if(typeof DecompressionStream==='function'){
+       const raw=await streamBytes(unpackBytes(result.gpt.slice(6)),new DecompressionStream('gzip'));
+       const gpt=new TextDecoder('utf-8',{fatal:true}).decode(raw),doc=JSON.parse(gpt);
+       if(!['planned','review'].includes(doc.phase)||doc.tag!==x.tag||doc.clipped!==false)throw Error();
+       step=readStep({action:doc.phase==='planned'?'discuss':'approve'},{gpt});
+      }
+     }else step=readStep(x,result);
+    }
     found.push({id:m.id,x,result,step});
    }catch{failed++}
   }
@@ -2391,6 +2410,11 @@ const phone=(()=>{
    found.sort((a,b)=>b.x.created-a.x.created);
   }
   if(g!==generation||!active())return;
+  for(const t of found){
+   if(!t.step?.clipped||t.x.action==='check')continue;
+   const full=found.find(r=>r.x.action==='full'&&r.x.root===t.x.root&&r.x.tag===t.step.tag&&r.step?.phase===t.step.phase);
+   if(full)t.step=full.step;
+  }
   count=rows.length;tasks=found;ready=!failed;
   readAt=now();
   if(!receive){
