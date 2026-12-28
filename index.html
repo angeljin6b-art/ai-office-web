@@ -714,6 +714,39 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 #desk [data-pc-status]{color:#9aefda;white-space:pre-line;font-size:14px}
 #desk .pcMeeting input:focus-visible{outline:3px solid #84d9fa;outline-offset:2px}
 @media(max-width:480px){#desk #pcPrepare{width:100%}#desk .pcMeeting{padding:10px}}
+
+/* Mobile authenticated remote entry. The installed PC remains loopback-only. */
+.login-wrap{align-items:flex-start;min-height:0}
+.login-box{margin-block:auto;min-width:0;overflow-wrap:anywhere}
+#phRetry,.phSwitch{min-height:44px;padding:9px 14px;border-radius:11px;color:#cfe3f9;background:#22364b;border:1px solid #455d76;cursor:pointer}
+#phGateway,#phSwitch,#phTools,#phSignIn{display:none}
+html.phClient #desk .localDesk16,html.phClient .login-box .preview[href^="http://127."],html.phClient #desk #pcShortcut,html.phClient #desk .pcMeeting{display:none!important}
+html.phClient #phSignIn{display:block;text-align:left;background:#152c34;border:1px solid #32575a;color:#c8efe7;border-radius:14px;padding:13px;margin:12px 0;font-size:14px;line-height:1.6}
+html.phClient .login-box h2{font-size:22px}
+html.phClient #phSwitch{display:block;margin:0 auto 12px;max-width:620px}
+html.phClient .login-box .preview{color:#e2eefb;background:#1c2a3f;border-color:#3a4960}
+html.phClient .app-header #user-email{display:none}
+html.phFocused #desk>.layout{display:block;max-width:620px}
+html.phFocused #desk>.layout>:not(.setup),html.phFocused #desk .setup>:not(#phone17):not(#phGateway):not(#phTools),html.phFocused #sync-pill{display:none!important}
+html.phFocused #desk .setup{background:none;border:none;padding:0;margin:0}
+html.phFocused #desk #phGateway:not([hidden]){display:block;border-radius:16px;padding:18px;margin:10px 0;border:1px solid #354960;background:#162638}
+html.phFocused #desk #phTools{display:block;margin:24px auto 0}
+html.phFocused #phSwitch{display:none}
+html.phFocused #desk #phone17{background:#151f2e;padding:14px;margin:0;border:1px solid #2f425c}
+html.phFocused #phone17>summary{font-size:19px;line-height:1.5;padding:6px 0}
+html.phFocused #phone17 #phList{max-height:none;overflow:visible}
+html.phFocused #phone17 #phList details{border:1px solid #334760;background:#111b29;margin:12px 0;border-radius:12px}
+html.phFocused #phone17 #phSeats label{flex:1 0 auto;justify-content:center}
+html.phFocused #phone17 #phSend{font-size:16px;min-height:49px}
+html.phFocused #desk #phText{font-size:16px;min-height:108px}
+html.phFocused #desk #phPreview{font-size:13px;color:#9cead0}
+html.phFocused #desk #phHello{background:#153433;border-radius:10px;padding:10px 12px}
+html.phFocused #desk #phHello[data-level="wait"]{background:#382f25;color:#ffe0a5}
+html.phFocused #desk #phSetup{margin:12px 0 18px}
+html.phFocused #desk #phSetup summary{padding:6px 0}
+html.phFocused #desk #phStatus:empty{display:none}
+@media(max-width:420px){html.phClient #nav button{padding-inline:5px;font-size:13px}}
+@media(max-width:740px){.login-box .preview[href^="http://127."],#desk .localDesk16,#desk #pcShortcut,#desk .pcMeeting{display:none!important}}
 </style></head>
 <body>
   <header class="app-header">
@@ -745,15 +778,22 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
 <div class="writer"><div class="rowD"><label id="targetD" for="draftD"></label><span id="countD"></span></div>
 <textarea id="draftD" rows="3" maxlength="8000"></textarea>
 <div class="rowD" id="barD"><button id="pasteD">붙여넣기</button><button id="reviseD">요청 수정</button><button id="prepareD" class="primaryD"></button></div>
-<div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
+<div id="noticeD" aria-live="polite"></div></div></div></div></section><section id="desk" hidden><div id="phSwitch"><button class="phSwitch" id="phOpen">모바일 회의실로 돌아가기</button></div><div class="layout"><div class="intro"><h1>회의실</h1><span id="availability"></span></div>
 <section id="budget" aria-label="API 크레딧"><div class="cap"><b>API 크레딧</b><small>공급사별 95%에서 새 호출 중지</small></div><div class="meters" id="meters"></div><small id="creditTime"></small><div id="gemInfo" hidden></div><div id="warning" role="alert"></div><div id="recheck" role="status" hidden style="color:#ffd787;font-size:14px;padding:6px 0"></div><details id="creditEntry"><summary>잔액 재확인 · 빠른 입력</summary><small id="bookNote"></small><a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">OpenAI 지급 내역 ↗</a><a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener noreferrer">Claude 결제 내역 ↗</a><select id="balanceMode" aria-label="금액 입력 방식"><option value="spent">누적 사용액으로 입력</option><option value="left">남은 지급 잔액으로 입력</option></select><small id="floorHint" aria-live="polite"></small><form id="ledger"><label>서비스<select id="provider"><option value="gpt">GPT</option><option value="claude">Claude</option></select></label><label style="display:block;margin-top:8px">잔액 빠른 입력<input id="creditPair" autocomplete="off" placeholder="US$0.00 / US$0.00 붙여넣기" style="display:block;min-height:42px;width:100%;font-size:16px" inputmode="none" oninput="this.value=''"></label><small id="pairNote" aria-live="polite"></small><label>지급액 ($)<input id="grantUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0.01" max="10000" required></label><label><span id="amountLabel">누적 사용액 ($)</span><input id="spentUSD" type="number" placeholder="0.00" inputmode="decimal" step="0.01" min="0" max="10000" required></label><label>만료 시각 (기기 시간)<input type="datetime-local" id="expiresUSD" required></label><button type="submit" id="recordUSD">반영</button></form><small>구독에 포함된 이번 주기 지급액만 입력하세요. 다른 앱의 사용량은 자동 반영되지 않습니다. 최근 확인 후 15분이 지나거나 만료가 임박하면 API 요청을 잠급니다. 요청 전 $0.20을 확보하며, 응답 후 토큰 사용량을 센트 단위로 올림해 추산합니다.</small></details></section>
 <div class="sheet setup">
+<div id="phGateway" hidden>
+  <h2>모바일 회의실</h2><p id="phGateText" role="status">계정별 보관함을 연결하고 있습니다.</p>
+  <button type="button" id="phGateRetry">연결 다시 확인</button>
+</div>
 <div class="localDesk16"><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer">내 PC 회의실 열기 ↗</a><span>프로젝트 기억 · 번호 없이 회의 시작<br>AI Office 1.6 이상을 설치한 Windows PC에서 이용하세요. 아래는 기존 번호 연결 방식입니다.</span></div>
 <details id="phone17" hidden>
- <summary>휴대폰에서 PC로 회의 요청 <span id="phBadge">1.7</span></summary>
+ <summary>모바일 회의실 <span id="phBadge">원격</span></summary>
  <p id="phHello" role="status">계정별 보관함 확인 중</p>
  <div id="phCompose">
- <p>PC 회의실 1.7에서 <b>모바일 수신 켜기</b>를 누르고 두 탭을 열어 두세요. 휴대폰과 PC는 같은 계정을 사용합니다.</p>
+ <details id="phSetup"><summary>PC 연결 및 외부 접속 방법</summary>
+ <p>PC 회의실에서 <b>모델 및 모바일 연결 → 휴대폰에서 회의 요청 → 모바일 수신 켜기</b>를 선택하세요. 열린 수신 탭과 PC 회의실을 유지하고 PC 절전 모드를 피하세요. 수신은 최대 8시간 동안 유지됩니다.</p>
+ <p>휴대폰에서는 이 웹 주소를 열고 PC 수신 탭과 같은 계정으로 로그인하세요. 다른 와이파이나 이동통신망에서도 이 주소를 이용하세요. PC 전용 주소는 휴대폰에서 열리지 않습니다.</p>
+ </details>
  <label for="phText">공개 가능한 안건 · 350자 이내</label>
  <textarea id="phText" rows="3" maxlength="350" autocomplete="off" spellcheck="false" placeholder="개인정보와 기밀은 제외하세요."></textarea>
  <div id="phSeats"></div>
@@ -766,6 +806,7 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
  <button type="button" id="phRead">결과 다시 보기</button>
  <small>안건과 GPT 결정은 계정별 키로 암호화해 기존 회의 서버에 보관합니다. 서버가 키를 발급합니다. 모바일 요청도 서버 한도 50건에 포함됩니다. 미접수 요청은 10분 뒤 만료되며 PC당 24시간에 최대 10건을 받습니다.</small>
 </details>
+<button id="phTools" type="button" class="phSwitch">다른 회의 도구 보기</button>
 <div class="line" id="pcShortcut" hidden>
 <button type="button" id="pcPrepare">번호로 자동 회의 준비</button><button type="button" id="teamPrepare">번호로 팀 회의 준비</button><small>기존 연결용입니다. Gemini → GPT는 Start.cmd, 확장 회의는 Team.cmd를 사용하세요.</small>
 <small>전송 전 안건과 참여자를 확인하세요.</small></div>
@@ -807,17 +848,19 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
     </form>
   </footer>
 
-  <section class="login-wrap" id="login-view">
+  <noscript>JavaScript를 켠 뒤 Safari 또는 Chrome에서 회의실을 다시 열어 주세요.</noscript>
+<section class="login-wrap" id="login-view">
     <div class="login-box">
       <h2>AI 비서실 로그인</h2>
       <p>로그인하면 기존 대화와 작업 지시를 확인할 수 있습니다. 직접 기록은 로그인 없이도 가능합니다.</p>
+      <div id="phSignIn">PC 수신 탭과 같은 Google 계정으로 로그인하세요. 앱 안에서 로그인 화면이 나타나지 않으면 메뉴에서 Safari 또는 Chrome으로 여세요.</div>
       <label class="keep-login">
         <input type="checkbox" id="keep-login" checked />
         <span>로그인 상태 유지 (30일)</span>
       </label>
       <div id="gsi-btn"></div>
       <p class="note hidden" id="login-note"></p>
-      <p class="err" id="login-err"></p><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer" class="preview">내 PC 회의실 열기 · 1.6 설치 PC ↗</a><a href="?local=1" class="preview">로그인 없이 회의실 열기</a><a href="?local=1&amp;view=chat">모델별 대화 · 지시 →</a> <a href="?demo=1">예시 보기 →</a>
+      <p class="err" id="login-err" role="alert"></p><button id="phRetry" type="button" hidden>로그인 화면 다시 열기</button><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer" class="preview">내 PC 회의실 열기 · 1.6 설치 PC ↗</a><a href="?local=1" class="preview">로그인 없이 회의실 열기</a><a href="?local=1&amp;view=chat">모델별 대화 · 지시 →</a> <a href="?demo=1">예시 보기 →</a>
     </div>
   </section>
 
@@ -832,13 +875,56 @@ body.dialogue #timeline,body.dialogue #composer-bar,body.dialogue #pickle-row,bo
       var EMAIL_KEY = "ai_office_email";
       var params = new URLSearchParams(location.search);
       var LOCAL=params.get('local')==='1';var DEMO=LOCAL||params.get('demo')==='1';
+      function isPhonePage(search, nav, mq){
+        if(search.get('mobile')==='receiver'||search.get('mobile')==='0')return false;
+        return search.get('mobile')==='1'||/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent||'')||
+          (nav.platform==='MacIntel'&&nav.maxTouchPoints>1)||mq('(max-width:740px)').matches;
+      }
+      var phClient=!DEMO&&isPhonePage(params,navigator,query=>window.matchMedia?.(query)||{matches:false});
+      var phFocused=phClient;
+      document.documentElement.classList.toggle('phClient',phClient);
+      document.documentElement.classList.toggle('phFocused',phFocused);
+      $('phRetry').onclick=()=>location.reload();
+      if(phClient){
+        document.title='모바일 회의실 · AI Office';
+        document.querySelector('.login-box h2').textContent='모바일 회의실';
+        document.querySelector('.login-box h2 + p').textContent='휴대폰에서 안건을 보내고 PC에서 만든 GPT 결정을 확인하세요.';
+      }
+      function changePhoneView(focus){
+        phFocused=!!(phClient&&focus);
+        document.documentElement.classList.toggle('phFocused',phFocused);
+        $('desk').scrollTop=0;
+        if(phFocused){$('phone17').open=true;phone.refresh()}
+        else syncCouncil();
+      }
+      $('phTools').onclick=()=>changePhoneView(false);
+      $('phOpen').onclick=()=>changePhoneView(true);
+      function sessionValue(key){
+        if(DEMO)return '';
+        for(const name of ['localStorage','sessionStorage']){
+          try{const val=window[name].getItem(key);if(val)return val}catch{}
+        }
+        return '';
+      }
+      function requestTimeout(ms){
+        const c=new AbortController();
+        const t=setTimeout(()=>c.abort(),ms);
+        return {signal:c.signal,end:()=>clearTimeout(t)};
+      }
+      function phGate(message,busy){
+        $('phGateway').hidden=!message;
+        $('phGateText').textContent=message||'';
+        $('phGateRetry').disabled=!!busy;
+      }
+      $('phGateRetry').onclick=()=>{clearTimeout(vaultRetry);openVault()};
+      
       var DEMO_EMPTY = LOCAL || params.get("empty") === "1";
       var DEMO_START_TOP = params.get("scroll") === "top";
       var POLL_MS = 4000;
 
       var cfg = null;
-      var token = DEMO ? "" : localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
-      var email = DEMO ? "" : localStorage.getItem(EMAIL_KEY) || sessionStorage.getItem(EMAIL_KEY) || "";
+      var token = sessionValue(TOKEN_KEY);
+      var email = sessionValue(EMAIL_KEY);
       var items = [];
       var pickleEnabled = false;
       var selectedTurns = 1;
@@ -1523,7 +1609,7 @@ function showReading(){readingStamp=null;$('pairNote').textContent='공식 화�
  if(left||!DEMO)$('spentUSD').value='';$('floorHint').textContent=left?'해당 구독 지급분의 남은 금액만 입력하세요. 지급액에서 잔액을 빼고 기존 사용 추산액과 비교해 큰 값을 적용합니다.':floor?'콘솔에서 누적 사용액을 확인하세요. 표시가 늦어져도 이번 기간에는 최소 '+dollars(floor)+' 이상으로 반영합니다.':DEMO?'':'공급사 콘솔에서 이번 기간 누적 사용액을 확인한 뒤 반영하세요.';
  if(!b?.until&&!DEMO){$('expiresUSD').value='';return}const d=new Date((b?.until||Math.floor(Date.now()/1000)+86400)*1000);$('expiresUSD').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 $('balanceMode').onchange=$('provider').onchange=showReading;$('creditEntry').ontoggle=()=>{if($('creditEntry').open)showReading()};
-const postDesk=(route,body)=>apiFetch('/api/council/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const postDesk=(route,body,signal)=>apiFetch('/api/council/'+route,{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 $('ledger').onsubmit=async e=>{e.preventDefault();const a=$('provider').value,session=token;
  if(!validReading(a)){showReading();toast('1분이 지났거나 내역이 변경되었습니다. 다시 확인하세요.');return}
  const data={agent:a,grant:Math.round($('grantUSD').valueAsNumber*100),spent:Math.round($('spentUSD').valueAsNumber*100),until:Math.floor(new Date($('expiresUSD').value).getTime()/1000)};
@@ -1645,7 +1731,7 @@ const phone=(()=>{
  const seats=['gemini','claude','muse','pickle','hark'], enc=new TextEncoder(), box=$('phone17');
  const now=()=>Math.floor(Date.now()/1000), receive=params.get('mobile')==='receiver';
  let channel, session, connected=0, generation=0, reading=false, sending=false, ready=false, count=0;
- let open=[], tasks=[], posted=new Set(), inPC, outstanding, candidate;
+ let tasks=[], posted=new Set(), inPC, outstanding, candidate, readAt=0;
  const txt=(id,value)=>$(id).textContent=value;
  const labels={pending:'PC에서 처리 중',done:'GPT 결정 완료',blocked:'접수 보류 · PC의 진행 중 회의와 모델 연결 확인',unknown:'처리 여부 미확인 · 재전송 금지'};
  const plan=()=>[...seats.filter(id=>$('ph_'+id).checked),'gpt'];
@@ -1653,7 +1739,7 @@ const phone=(()=>{
  const active=()=>!!session && token===session && !DEMO && !!vault;
  const valid=(x,rid)=>x && x.rid===rid && /^[0-9a-f]{32}$/.test(rid) && Number.isSafeInteger(x.created) &&
   typeof x.topic==='string' && x.topic.trim().length>0 && x.topic.length<=350 && Array.isArray(x.plan) &&
-  x.plan.length>=2 && x.plan.at(-1)==='gpt' && new Set(x.plan).size===x.plan.length && x.plan.slice(0,-1).every(a=>seats.includes(a));
+  x.plan.length>=2 && x.plan[x.plan.length-1]==='gpt' && new Set(x.plan).size===x.plan.length && x.plan.slice(0,-1).every(a=>seats.includes(a));
  async function cipher(key,kind,rid,value,unseal=false){
   const a=enc.encode('office-phone/17/'+kind+'/'+rid);
   if(unseal){
@@ -1669,7 +1755,7 @@ const phone=(()=>{
   const topic=$('phText').value.trim().normalize('NFC'), p=plan();
   const same=tasks.find(({x})=>x.topic===topic && String(x.plan)===String(p));
   const unsafe=/(?:@|https?:|file:|[a-z]:[\\/]|(?:\+82|01[016789])[- .]?\d{3,4}[- .]?\d{4}|\d{6}[- ]?[1-8]\d{6}|(?:\d[. -]?){13,}|[a-z0-9_+=/-]{40,}|비밀번호|인증번호|bearer\s|sk-[\w-]{10,}|api[_ -]?key|password|token\s*[:=])/i.test(topic.normalize('NFKC'));
-  const err=!ready?'목록 확인 중':!active()?'계정 확인 필요':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
+  const err=navigator.onLine===false?'인터넷 연결을 확인하세요.':!ready?'목록 확인 중':!active()?'계정 확인 필요':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
   txt('phPreview',err||format(p)+' · 기억 제외');
   $('phSend').disabled=!!err || sending || receive || !topic || topic.length>350;
   return {topic,plan:p};
@@ -1685,7 +1771,7 @@ const phone=(()=>{
    d.append(s,p);return d;
   });
   $('phList').replaceChildren(...out);
-  txt('phBadge',receive?'PC 수신용':tasks.length?'요청 '+tasks.length+'건':'1.7');
+  txt('phBadge',receive?'PC 수신용':tasks.length?'요청 '+tasks.length+'건':'원격');
   preview();
  }
  function pump(){
@@ -1701,7 +1787,7 @@ const phone=(()=>{
   if(!active()||!channel||e.target!==channel)return;
   const v=e.data, g=generation;
   if(v?.kind==='alive'){
-    connected=now();txt('phHello','이 PC가 모바일 요청을 받습니다. PC 회의실과 이 탭을 열어 두세요.');return;
+    const first=!connected;connected=now();txt('phHello','이 PC가 모바일 요청을 받습니다. PC 회의실과 이 탭을 열어 두세요.');if(first)pump();return;
   }
   if(!inPC||!v||v.rid!==inPC)return;
   const t=tasks.find(t=>t.x.rid===inPC);
@@ -1740,51 +1826,64 @@ const phone=(()=>{
   }
   if(g!==generation||!active())return;
   count=rows.length;tasks=found;ready=!failed;
-  if(!receive)txt('phHello','계정 확인됨 · PC 연결은 요청 접수 후 확인됩니다.');
+  readAt=now();
+  if(!receive){
+   const waiting=tasks.find(t=>!t.result&&now()-t.x.created<3600);
+   const age=waiting?now()-waiting.x.created:0;
+   $('phHello').dataset.level=waiting&&age>=45?'wait':'ok';
+   txt('phHello',waiting?(age>=600?'최초 접수 기한 종료 · PC 기록을 확인하세요. 처리 중일 수 있어 추가 요청은 삼가세요.':
+    age>=45?'결과 대기 중 · PC가 켜져 있고 수신 탭이 열려 있는지 확인하세요. 결과를 자동 조회합니다.':
+    '서버 접수됨 · PC의 응답을 기다리고 있습니다. 결과를 자동 조회합니다.'):
+    '계정 확인됨 · PC에서 모바일 수신을 켠 뒤 요청하세요.');
+   if(!failed&&!outstanding&&!sending)txt('phStatus',tasks.length?'마지막 조회 '+new Date().toLocaleTimeString('ko-KR'):'아직 모바일 회의가 없습니다.');
+  }
   if(failed)txt('phStatus','읽을 수 없는 요청이 있어 새 요청을 중지했습니다.');
   if(outstanding && found.some(t=>t.x.rid===outstanding)){
-   outstanding=null;candidate=null;txt('phStatus','서버 접수 완료 · 아래에서 결과를 확인하세요.');
+   outstanding=null;candidate=null;if(!failed)txt('phStatus','서버 접수 완료 · 아래에서 결과를 확인하세요.');
   }
   render();pump();
  }
  async function refresh(){
   if(!active()||reading)return;
-  reading=true;const g=generation;
+  reading=true;const g=generation,deadline=requestTimeout(75000);
   try{
-   const res=await apiFetch('/api/council/feed');
+   const res=await apiFetch('/api/council/feed',{cache:'no-store',signal:deadline.signal});
    if(g===generation)await feed(res.items);
-  }catch{if(g===generation){ready=false;preview();txt('phStatus','조회 중단 · 로그인과 연결을 확인하세요.');}}
-  finally{if(g===generation)reading=false}
+  }catch{if(g===generation){ready=false;preview();txt('phStatus','조회 중단 · 로그인과 연결을 확인하세요.');if(!receive){$('phHello').dataset.level='wait';txt('phHello','결과를 불러오지 못했습니다. 잠시 후 자동으로 다시 확인합니다.')}}}
+  finally{deadline.end();if(g===generation)reading=false}
  }
  async function send(){
   const data=preview();if($('phSend').disabled||!active())return;
   sending=true;preview();const g=generation;
   try{
    if(!candidate||candidate.topic!==data.topic||String(candidate.plan)!==String(data.plan)){
-    const rid=crypto.randomUUID().replaceAll('-',''), x={rid,created:now(),...data};
+    const rid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''), x={rid,created:now(),...data};
     const topic='AO17Q.'+await cipher(vault.key,'request',rid,x);
     if(!active()||g!==generation||topic.length>2000)throw Error();
     candidate={...data,rid,packet:{kind:'routine',request_id:'AO17-'+rid,plan:['gpt'],topic}};
    }
    outstanding=candidate.rid;
-   const created=await postDesk('start',candidate.packet);
-   if(g!==generation||!active()||created.request_id!==candidate.packet.request_id)return;
+   const deadline=requestTimeout(75000);
+   let created;
+   try{created=await postDesk('start',candidate.packet,deadline.signal)}finally{deadline.end()}
+   if(g!==generation||!active())return;
+   if(created.request_id!==outstanding)throw Error();
    if($('phText').value.trim().normalize('NFC')===data.topic)$('phText').value='';
    txt('phStatus','서버 접수 완료 · PC 응답 대기');ready=false;await refresh();
-  }catch{if(g===generation)txt('phStatus','접수 여부 미확인 · 결과 다시 보기를 먼저 눌러 주세요.');}
+  }catch{if(g===generation){ready=false;txt('phStatus','접수 여부 미확인 · 결과 다시 보기를 먼저 눌러 주세요.')}}
   finally{if(g===generation){sending=false;preview();}}
  }
  function reset(){
   if(channel){channel.postMessage({kind:'end'});channel.close();}
-  channel=session=inPC=outstanding=candidate=null;connected=0;generation++;tasks=[];posted.clear();
+  channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
   reading=ready=sending=false;box.hidden=true;$('phText').value='';$('phList').replaceChildren();txt('phStatus','');
  }
  function start(){
   if(DEMO||!token||!vault||session===token)return;
   reset();session=token;box.hidden=false;$('phCompose').hidden=receive;
-  box.open=!!params.get('mobile')||matchMedia('(max-width:600px)').matches;
+  box.open=phClient||!!params.get('mobile')||matchMedia('(max-width:600px)').matches;
   if(receive){
-    txt('phHello','PC 연결 대기 · PC 회의실 1.7에서 모바일 수신을 켜세요.');
+    txt('phHello','PC 연결 대기 · PC 회의실에서 모바일 수신을 켜세요.');
     if(window.opener){
       const c=new MessageChannel();channel=c.port1;channel.onmessage=returned;
       window.opener.postMessage('ai-office-ready-17','http://127.0.0.1:48176',[c.port2]);
@@ -1804,31 +1903,44 @@ const phone=(()=>{
    if(!active())return;
    if(receive&&channel){
      channel.postMessage({kind:'probe'});
-     if(!window.opener||window.opener.closed||now()-connected>125)txt('phHello','PC 수신 연결을 확인하세요.');
+     if(!window.opener||window.opener.closed||now()-connected>125){connected=0;txt('phHello','PC 수신 연결이 끊겼습니다. PC 회의실에서 수신을 다시 켜세요.')}
      if(document.hidden||$('desk').hidden)refresh();
    }
  },15000);
- return {reset,start,feed};
+ function poll(){
+   if(active()&&!receive&&!sending&&!document.hidden&&now()-readAt>=8&&
+      (!ready||outstanding||tasks.some(t=>!t.result&&now()-t.x.created<3600)||now()-readAt>=75))refresh();
+ }
+ window.addEventListener('offline',()=>{if(active()){ready=false;preview();txt('phStatus','오프라인입니다. 연결이 돌아오면 결과만 다시 확인합니다.')}});
+ window.addEventListener('online',()=>{if(active()&&box.open&&!document.hidden)refresh()});
+ document.addEventListener('visibilitychange',()=>{if(active()&&box.open&&!document.hidden)refresh()});
+ return {reset,start,feed,refresh,poll};
 })();
 
 async function openVault(){
- if(!token||DEMO||!crypto.subtle||vaultFlight===token||vault)return;
+ if(!token||DEMO||vaultFlight===token||vault)return;
+ if(!window.crypto?.subtle){phGate('안전한 연결이 필요합니다. HTTPS 주소를 최신 Safari 또는 Chrome에서 여세요.',false);return}
+ phGate('안전한 보관함 연결 중입니다. 서버가 깨어나는 데 1분가량 걸릴 수 있습니다.',true);
  const session=token;vaultFlight=session;
  try{
- const res=await apiFetch('/api/council/archive-key');if(token!==session)return;
+ const deadline=requestTimeout(75000);
+ let res;try{res=await apiFetch('/api/council/archive-key',{signal:deadline.signal,cache:'no-store'})}finally{deadline.end()}
+ if(token!==session)return;
  const bytes=unpackBytes(res.key),key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
  const prefix='office.v1.'+packBytes(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).slice(0,22)+'.';
  if(token!==session)return;
  const found=[];let errors=0;
- for(const slot of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+ let slots=[];
+ try{slots=Object.keys(localStorage).filter(k=>k.startsWith(prefix))}catch{errors++}
+ for(const slot of slots){
  try{const blob=unpackBytes(localStorage.getItem(slot)),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:new TextEncoder().encode(slot)},key,blob.slice(12));
  const item=validateSnapshot(JSON.parse(new TextDecoder().decode(raw)));found.push(item)}
  catch{errors++}}
  if(token!==session)return;
- vault={key,prefix,cache:new Map(found.map(x=>[x.id,JSON.stringify(x)]))};archived=found;phone.start();
+ vault={key,prefix,cache:new Map(found.map(x=>[x.id,JSON.stringify(x)]))};archived=found;phone.start();phGate('');
  archiveWarning=errors?'복호화 실패 '+errors+'건 · 원본 파일을 확인하세요.':'';
  updateArchive();queueArchive()
- }catch{if(token===session){archiveWarning='자동 보관 연결 대기 · 이 탭을 열어 두세요. 30초 후 다시 연결합니다. 기록 저장으로 백업할 수 있습니다.';updateArchive();clearTimeout(vaultRetry);vaultRetry=setTimeout(()=>{if(token===session&&!vault)openVault()},30000)}}finally{if(vaultFlight===session)vaultFlight=null}
+ }catch{if(token===session){phGate('서버와 연결되지 않았습니다. 인터넷을 확인하세요. 30초 후 자동 재확인합니다.',false);archiveWarning='자동 보관 연결 대기 · 이 탭을 열어 두세요. 30초 후 다시 연결합니다. 기록 저장으로 백업할 수 있습니다.';updateArchive();clearTimeout(vaultRetry);vaultRetry=setTimeout(()=>{if(token===session&&!vault)openVault()},30000)}}finally{if(vaultFlight===session)vaultFlight=null}
 }
 async function queueArchive(){
  if(!vault||!token||DEMO)return;
@@ -1934,7 +2046,7 @@ function pcQuota(remaining){
  return lines.join('\n');
 }
 function pcLocked(m){return !!m&&(!!pcBusy||!!pcJobs.get(m.topic)?.locked)}
-function pcPanel(m,i){return expanded(m.plan)?pcPanelBody(m,i).replaceAll('1.4의 Start.cmd','1.5의 Team.cmd').replaceAll('Start.cmd','Team.cmd').replace('Gemini → GPT 자동 회의 시작','선택한 팀 회의 시작').replace('두 모델','선택한 모델').replace('안건은 Google과 OpenAI에, Gemini 회신은 OpenAI에도 전달합니다.','선택한 검토자에게 안건을, GPT에 안건과 모든 회신을 전달합니다. Claude는 PC에서 잔여율 확인(Y) 또는 직접 관리(M)를 선택합니다. M은 Claude 95% 자동 중지 제외입니다. 뮤즈·피클·하크는 공식 앱 파일 교환이 필요하며 작성자 신원은 확인되지 않습니다.'):pcPanelBody(m,i)}
+function pcPanel(m,i){if(phClient)return '';return expanded(m.plan)?pcPanelBody(m,i).replaceAll('1.4의 Start.cmd','1.5의 Team.cmd').replaceAll('Start.cmd','Team.cmd').replace('Gemini → GPT 자동 회의 시작','선택한 팀 회의 시작').replace('두 모델','선택한 모델').replace('안건은 Google과 OpenAI에, Gemini 회신은 OpenAI에도 전달합니다.','선택한 검토자에게 안건을, GPT에 안건과 모든 회신을 전달합니다. Claude는 PC에서 잔여율 확인(Y) 또는 직접 관리(M)를 선택합니다. M은 Claude 95% 자동 중지 제외입니다. 뮤즈·피클·하크는 공식 앱 파일 교환이 필요하며 작성자 신원은 확인되지 않습니다.'):pcPanelBody(m,i)}
 function pcPanelBody(m,i){
  const job=pcJobs.get(m.topic),busy=job&&job===pcBusy,check=job?.only;
  return '<div class="gemReview pcMeeting"><b>Windows PC 자동 회의</b>'+
@@ -2096,7 +2208,7 @@ $('records').onclick=async e=>{
  if(reply===m.turns.at(-1)?.reply){toast('직전 회신과 같습니다. 내용을 확인해 주세요.');return}if(!m.manual){await postTurn(m,'manual',reply);return}delete m.draft;m.turns.push({agent,reply});m.next_agent=m.plan[m.turns.length]||null;if(!m.next_agent)m.status='completed';draw();$('records').children[i]?.scrollIntoView({block:'start'})
 };
 $('save').onclick=()=>downloadOffice(records().map(validateSnapshot));
-async function syncCouncil(){if(document.querySelector('[data-pc-code]:focus')||Array.from(document.querySelectorAll('[data-pc-code]')).some(v=>v.value)||document.querySelector('[data-pc-consent]:checked')||DEMO||!token||refreshing||$('desk').hidden)return;
+async function syncCouncil(){if(phFocused){if(!document.hidden&&!$('desk').hidden)phone.poll();return}if(document.querySelector('[data-pc-code]:focus')||Array.from(document.querySelectorAll('[data-pc-code]')).some(v=>v.value)||document.querySelector('[data-pc-consent]:checked')||DEMO||!token||refreshing||$('desk').hidden)return;
  const session=token;refreshing=true;
  try{const c=await apiFetch('/api/council/capabilities');if(session!==token)return;
  const data=await apiFetch('/api/council/feed');if(session!==token)return;
@@ -2114,7 +2226,7 @@ setInterval(()=>{if(!DEMO&&token&&!document.hidden)syncCouncil()},15000);
 function openDesk(){updateArchive();openVault();$('nav').hidden=false;
  if(DEMO&&!DEMO_EMPTY)local=[{sample:true,kind:'routine',topic:'이번 주 고객 문의를 어떤 순서로 정리할까요?',plan:plans.routine,status:'completed',turns:[{agent:'muse',reply:'중복 문의를 묶고 답변이 늦어진 항목부터 확인합니다.'},{agent:'gpt',reply:'기한이 지난 문의를 먼저 처리합니다. 뮤즈가 중복 항목을 묶어 답변 초안을 준비합니다. 발송은 보류합니다.'}]}];
  draw();const firstView=params.get('view');$('relayTab').hidden=LOCAL;view(firstView==='chat'?'direct':firstView==='relay'&&!LOCAL?false:true)}
-function showLogin() {phone.reset();clearTimeout(vaultRetry);vaultFlight=null;pcBusy=null;pcJobs.clear();readingStamp=null;creditNotice='';$('pairNote').textContent='';$('recheck').textContent='';vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
+function showLogin() {phGate('');phone.reset();clearTimeout(vaultRetry);vaultFlight=null;pcBusy=null;pcJobs.clear();readingStamp=null;creditNotice='';$('pairNote').textContent='';$('recheck').textContent='';vault=null;archived=[];archiveWarning='';$('archiveBox').open=false;$('archiveSearch').value='';$('archiveItems').replaceChildren();$('archiveStatus').textContent='';autoJobs.clear();$('autoRelay').checked=false;resetDirect();drafts.clear();testBook={};$('ledger').reset();$('creditEntry').open=false;$('meters').replaceChildren();lastMeter='';$('warning').textContent='';
 chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;$('records').replaceChildren();$('topic').value='';$('nav').hidden=true;$('desk').hidden=true;document.body.classList.remove('board');inputEl.value='';
         $("login-view").classList.remove("hidden");
         timelineEl.classList.add("hidden");
@@ -2136,10 +2248,9 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
       }
 
       function clearSession() {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(EMAIL_KEY);
-        sessionStorage.removeItem(TOKEN_KEY);
-        sessionStorage.removeItem(EMAIL_KEY);
+        for(const name of ['localStorage','sessionStorage']){
+          for(const key of [TOKEN_KEY,EMAIL_KEY])try{window[name].removeItem(key)}catch{}
+        }
         token = "";
         email = "";
       }
@@ -2168,9 +2279,10 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
         el.classList.toggle("hidden", !msg);
       }
 
-      function waitForGsi() {
+      function waitForGsi(retries=0) {
         if (!cfg) return;
         if (window.google && google.accounts && google.accounts.id) {
+          try{
           google.accounts.id.initialize({
             client_id: cfg.googleClientId,
             callback: handleCredential,
@@ -2183,20 +2295,34 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
             shape: "pill",
             width: Math.min(280,Math.max(200,window.innerWidth-64))
           });
+          setTimeout(()=>{if(!token&&!$("gsi-btn").querySelector("iframe"))loginUnavailable()},8000);
+          }catch{loginUnavailable()}
+        } else if(retries>=60){
+          loginUnavailable();
         } else {
-          setTimeout(waitForGsi, 200);
+          setTimeout(()=>waitForGsi(retries+1),200);
         }
+      }
+
+      function loginUnavailable(){
+        if(token)return;
+        loginNote("");
+        loginError("Google 로그인 버튼을 불러오지 못했습니다. Safari 또는 Chrome에서 직접 열고 네트워크와 콘텐츠 차단 설정을 확인하세요.");
+        $("phRetry").hidden=false;
       }
 
       async function handleCredential(response) {
         loginError("");
         loginNote("서버를 깨우는 중이에요… 처음 접속이면 최대 1분 걸립니다.");
         try {
-          var res = await fetch(relayUrl("/api/auth/google"), {
+          var deadline=requestTimeout(75000);
+          var res;
+          try{res = await fetch(relayUrl("/api/auth/google"), {
+            signal:deadline.signal,
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id_token: response.credential })
-          });
+          });}finally{deadline.end()}
           var data = {};
           try { data = await res.json(); } catch (e) { data = {}; }
           if (!res.ok) {
@@ -2208,14 +2334,16 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
           clearSession();
           token = data.token;
           email = data.email || "";
-          var store = keep ? localStorage : sessionStorage;
-          store.setItem(TOKEN_KEY, token);
-          store.setItem(EMAIL_KEY, email);
+          try{
+            var store = keep ? localStorage : sessionStorage;
+            store.setItem(TOKEN_KEY, token);
+            store.setItem(EMAIL_KEY, email);
+          }catch{toast("브라우저 저장이 제한돼 현재 탭에서만 로그인합니다.")}
           loginNote("");
           enterApp();
         } catch (e) {
           loginNote("");
-          loginError("릴레이 서버에 연결하지 못했어요. 무료 서버가 잠들어 있으면 첫 접속에 1분쯤 걸립니다. 잠시 후 다시 시도해 주세요.");
+          $("phRetry").hidden=false;loginError("릴레이 서버에 연결하지 못했어요. 무료 서버가 잠들어 있으면 첫 접속에 1분쯤 걸립니다. 잠시 후 다시 시도해 주세요.");
         }
       }
 
@@ -2271,12 +2399,17 @@ chosen=null;$('kind').value='auto';local=[];remote=[];caps=null;pendingKey=null;
 
         if (DEMO) {startDemo();openDesk();if(LOCAL){$('sync-pill').classList.add('hidden');$('demo-badge').classList.add('hidden')}return;}
         try {
-          const gsi=document.createElement('script');gsi.src='https://accounts.google.com/gsi/client';gsi.async=true;document.head.appendChild(gsi);
-          var res = await fetch("./config.json", { cache: "no-store" });
-          cfg = await res.json();
+          const gsi=document.createElement('script');gsi.src='https://accounts.google.com/gsi/client';gsi.async=true;gsi.onerror=loginUnavailable;document.head.appendChild(gsi);
+          var deadline=requestTimeout(20000);
+          try{
+            var res=await fetch("./config.json",{cache:"no-store",signal:deadline.signal});
+            if(!res.ok)throw Error();
+            cfg=await res.json();
+            if(!cfg?.googleClientId||!/^https:\/\//i.test(cfg.relayUrl))throw Error();
+          }finally{deadline.end()}
         } catch (e) {
           showLogin();
-          loginError("설정(config.json)을 불러오지 못했어요. 새로고침해 주세요.");
+          loginError("연결 설정을 읽을 수 없습니다. 인터넷 연결을 확인한 뒤 다시 여세요.");$("phRetry").hidden=false;
           return;
         }
         if (token) {
