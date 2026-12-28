@@ -2069,7 +2069,7 @@ const phone=(()=>{
   const go=block(box,'button',action==='new'?titles31.new:'의견 보내고 다시 논의','phAction');go.type='button';
   v.oninput=()=>{
    forms31.set(id,v.value);
-   tip.textContent=v.value.length+' / '+v.maxLength+'자 · '+(action==='new'?'기존 메모나 원문은 자동 전송하지 않습니다.':(m.public?'공개 중계에 전달됩니다. ':'')+'이전 결과를 보관하고 새 배정안을 다시 승인합니다.');
+   tip.textContent=v.value.length+' / '+v.maxLength+'자 · '+(action==='new'?'새 회의는 최근 24시간에 10건까지 · 메모와 원문은 자동 전송하지 않습니다.':(m.public?'공개 중계에 전달됩니다. ':'')+'이전 결과를 보관하고 새 배정안을 다시 승인합니다.');
    go.disabled=!!(pending31||unverified31||count>=50||!v.value.trim()||v.value.length>v.maxLength||enc.encode(JSON.stringify(v.value)).length>1120);
   };v.oninput();
   go.onclick=()=>issue31(go,p,action==='new'?null:m,action,v.value);
@@ -2089,7 +2089,7 @@ const phone=(()=>{
   ['기획','배정','승인','제작','검수'].forEach((k,i)=>block(track,'span',(i<n?'✓ ':'')+k,i<n?'met':i===n&&n?'doing':''));
   block(area,'strong',(n?n+' / 5 완료 · ':'')+state,'status30');
   const guide={planned:'담당 업무를 확인한 뒤 승인하거나 수정 의견을 남기세요.',review:'통합본을 읽고 작업을 완료하거나 수정 의견을 남기세요.',complete:'완성본을 확인하거나 다음 업무를 시작할 수 있습니다.',working:'모델별 제출물을 모은 뒤 GPT가 통합본을 만듭니다.',discussing:'교차 의견을 모아 업무를 배정하고 있습니다.',unknown:'응답이 확인되지 않았습니다. 중복 전송을 막기 위해 재실행을 잠갔습니다.'};
-  block(area,'p',notice31||(unverified31?'동기화 확인 중 · 작업 대기':pending31?'PC에서 요청을 확인하는 중입니다.':m.title.startsWith('보호된 안건')?'비공개 자료가 포함되어 PC에서 내용을 확인할 수 있습니다.':guide[m.state]||'아래에서 안건과 진행 상태를 확인하세요.'));
+  block(area,'p',notice31||(unverified31?'동기화 확인 중 · 작업 대기':pending31?'PC에서 요청을 확인하는 중입니다.':m.title.startsWith('보호된 안건')?'비공개 자료가 포함되어 PC에서 내용을 확인할 수 있습니다.':['planned','review'].includes(m.state)&&!m.actions.length?'이전 단계의 기록입니다. 같은 프로젝트에서 최신 안건을 선택하세요.':guide[m.state]||'아래에서 안건과 진행 상태를 확인하세요.'));
   block(area,'small',format(m.plan)+' · '+(m.public?'공개 중계 참여':'개인 작업')+(m.tag?' · '+m.tag:''));
   if(m.comment)block(area,'p','내 의견 · '+m.comment,'mine30');
   function moreText(name,value,open=false){
@@ -2112,13 +2112,14 @@ const phone=(()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',m.text],{type:'text/plain;charset=utf-8'}));a.download='AI-Office-'+m.tag+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
    }}
   }
+  if(m.state==='complete'&&!m.text)block(area,'p','전체 내용은 PC에서 확인하세요.');
   const form=m.actions.includes('feedback')?form31(area,p,m,'feedback'):null;
   for(const action of m.actions){
    if(action==='feedback'||!Object.hasOwn(titles31,action))continue;
    const b=block(area,'button',titles31[action],'phAction');b.type='button';b.disabled=!!(pending31||unverified31||count>=50);
    b.onclick=()=>{if(form?.v.value.trim()){form.box.open=true;form.v.focus();txt('phStatus','작성한 의견을 먼저 보내거나 지워 주세요.');return}return issue31(b,p,m,action)};
   }
-  if(n===5)form31(area,p,m,'new','이전 결과 '+m.tag+'\n'+m.text.slice(0,190)+'\n\n다음 업무\n');
+  if(n===5&&m.text)form31(area,p,m,'new','이전 결과 '+m.tag+'\n'+m.text.slice(0,190)+'\n\n다음 업무\n');
   if(count>=50)block(area,'p','웹 보관함 50건 · PC에서 계속하세요.');
   return a;
  }
@@ -2126,6 +2127,7 @@ const phone=(()=>{
   const el=document.createElement('section');el.className='ws31';
   const header=block(el,'div','','wsHead');block(header,'strong','전체 프로젝트 '+space31.length);
   const refreshBtn=block(header,'button','새로고침','phCancel');refreshBtn.type='button';refreshBtn.onclick=()=>refresh();
+  if(notice31)block(el,'p',notice31,'phNotice');
   block(el,'small',unverified31?'동기화 확인 중':pending31?'PC 접수 확인 중':(at31?'마지막 변경 '+new Date(at31*1000).toLocaleString('ko-KR'):'PC 연결 대기')+' · 보관함 '+count+' / 50');
   for(const p of space31){
    const matches=cards.filter(c=>c.dataset.ws===p.id&&(!q||c.textContent.toLowerCase().includes(q)));
@@ -2134,7 +2136,7 @@ const phone=(()=>{
    group.ontoggle=()=>{if(group.open)active31=p.id;else if(active31===p.id)active31=''};
    const head=block(group,'summary','');block(head,'strong',p.name);
    const rows=p.items.filter(m=>m.state!=='linked'),done=rows.filter(m=>m.state==='complete').length;
-   block(head,'small',rows.length?'안건 '+rows.length+' · 완료 '+done+' · '+show31(rows[0])[1]:'새 안건 대기');
+   block(head,'small',rows.length?'안건 '+rows.length+' · 완료 '+done+' · 최근 '+show31(rows[0])[1]:'새 안건 대기');
    for(const c of matches){
     const row=block(group,'button','','phRecord');row.type='button';block(row,'b',c.dataset.topic);block(row,'small',c.children[0].textContent);
     row.onclick=()=>{selected=c.dataset.rid;active31=p.id;more=writing=false;history();list.scrollTop=0;list.focus()};
@@ -2668,7 +2670,7 @@ const phone=(()=>{
     if(ws.at>=at31){
      if(ws.acks.has(pending31)){
       const ack=ws.acks.get(pending31);
-      notice31=ack==='blocked'?'PC에서 요청을 거절했습니다. 최신 단계와 연결 및 사용 한도를 확인하세요.':ack==='unknown'?'접수 여부를 확인할 수 없습니다. 재전송하지 마세요.':'';
+      notice31=ack==='limit'?'새 회의는 최근 24시간에 10건까지 가능합니다. 기존 업무의 승인과 검수는 계속할 수 있습니다.':ack==='blocked'?'PC에서 요청을 거절했습니다. 최신 단계와 연결 및 사용 한도를 확인하세요.':ack==='unknown'?'접수 여부를 확인할 수 없습니다. 재전송하지 마세요.':'';
       pending31='';
      }
      if(!pending31&&ws.wait.size)pending31=ws.wait.keys().next().value;
