@@ -1952,7 +1952,7 @@ function officeMark(role){
   icon.append(svg);return icon;
 }
 const phone=(()=>{
- const actions=['discuss','approve','finish','check','project'], phases=['planned','review','complete','complete','planned'];
+ const actions=['discuss','approve','finish','check','project','repair'], phases=['planned','review','complete','complete','planned','review'];
  const prompts=['교차 토론과 업무 배정 시작','배정 승인하고 작업 시작','결과 확인 후 완료'];
  const waitingFor=['교차 토론과 업무 배정 대기','담당자 작업과 GPT 종합 대기','완료 기록 대기'];
  const stops=['배정 승인 대기','최종 결과 확인 대기','작업 완료'];
@@ -2000,7 +2000,7 @@ const phone=(()=>{
  function board(d,x,trail,pr){
   plans29.delete(x.rid);
   d.dataset.date=new Date(pr.x.created*1000).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const plan=pr.step,approval=trail.find(t=>t.x.action==='approve'&&plan&&t.x.tag===plan.tag),delivery=approval?.step;
+  const plan=pr.step,approval=['repair','approve'].map(k=>trail.find(t=>t.x.action===k&&plan&&t.x.tag===plan.tag)).find(Boolean),delivery=approval?.step;
   const done=trail.some(t=>t.step?.phase==='complete'&&(t.x.tag===delivery?.tag||t.step.source===plan?.tag));
   const n=done?5:delivery?4:approval&&!approval.result?3:plan?2:pr.result?0:1;
   d.dataset.project='1';d.dataset.topic=pr.x.name;
@@ -2044,7 +2044,7 @@ const phone=(()=>{
    warn(r,lines.find(line=>line.startsWith(key))?.slice(key.length)||'기존 기록에 사유가 없습니다. PC에서 확인하세요.');
   }
   for(let i=0;i<3;i++){
-   const action=!i&&trail.some(t=>t.x.action==='project')?'project':actions[i], matches=trail.filter(t=>t.x.action===action&&t.x.tag===tag);
+   const action=!i&&trail.some(t=>t.x.action==='project')?'project':i===1&&trail.some(t=>t.x.action==='repair'&&t.x.tag===tag)?'repair':actions[i], matches=trail.filter(t=>t.x.action===action&&t.x.tag===tag);
    const rec=matches.find(t=>t.step)||matches.find(t=>!t.result)||matches[0];
    if(!rec){
     if(receive)return;
@@ -2075,7 +2075,14 @@ const phone=(()=>{
    }
    if(!rec.step){
     const msg=rec.result?labels[rec.result.state]:now()-rec.x.created>=600?'진행 여부를 PC에서 확인하세요.':waitingFor[i];
-    status(msg);block(d,'p',msg,'phNotice');return;
+    status(msg);block(d,'p',msg,'phNotice');
+    if(action==='approve'&&d.dataset.project&&rec.result?.state==='unknown'&&!receive&&ready&&!pendingMobile()&&!outstanding&&count<50&&now()-x.created<604800){
+     const fix=block(d,'details','','p29');block(fix,'summary','중단된 검수 복구');
+     block(fix,'p','PC 2.9.1 이상에서 Gemini 원고가 저장되고 Claude 응답 형식 오류가 확인된 경우에만 별도 검수 1회와 GPT 통합을 요청합니다. 기존 승인과 원고를 유지합니다.');
+     const button=block(fix,'button','Claude 보완 검수 요청','phAction');button.type='button';button.disabled=sending;
+     button.onclick=()=>advance(button,x.rid,'repair',tag);
+    }
+    return;
    }
    const item=rec.step;tag=item.tag;
    status(stops[i]);
@@ -2112,7 +2119,7 @@ const phone=(()=>{
   }
  }
  async function advance(b,root,action,tag,extra={}){
-  if(receive||!active()||!ready||sending||outstanding||(['project','discuss','approve'].includes(action)&&pendingMobile())||count>=50||navigator.onLine===false||
+  if(receive||!active()||!ready||sending||outstanding||(['project','discuss','approve','repair'].includes(action)&&pendingMobile())||count>=50||navigator.onLine===false||
      b.disabled||b.isConnected===false||(action==='check'?tasks.some(t=>t.x.root===root&&t.x.action===action&&!t.result):tasks.some(t=>t.x.root===root&&t.x.action===action)))return;
   const g=generation;
   b.disabled=sending=true;b.textContent='접수 중…';preview();
