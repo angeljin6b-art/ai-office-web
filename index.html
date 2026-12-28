@@ -2007,7 +2007,8 @@ const phone=(()=>{
   block(box,'p','이전 버전은 보관합니다. 모델이 의견을 검토하고 새 배정안을 제시하면 다시 승인해 주세요.'+(expanded?' 공개 프로젝트입니다. 의견과 이전 결과가 공용 중계함에 평문으로 남습니다.':' 개인정보는 입력하지 마세요.'));
   const v=block(block(box,'label','수정하고 싶은 내용'),'textarea','');v.placeholder='예시 · 첫 화면은 결론을 먼저, 반대 의견은 이름과 함께 보여 주세요.';v.maxLength=300;v.rows=4;v.value=plans29.get(id)||'';
   const b=block(box,'button','의견 보내고 다시 논의','phAction');b.type='button';
-  v.oninput=()=>{plans29.set(id,v.value);b.disabled=!!(sending||outstanding||pendingMobile()||!v.value.trim()||enc.encode(JSON.stringify(v.value)).length>1150)};v.oninput();
+  const tip=block(box,'p','','mine30');
+  v.oninput=()=>{tip.hidden=!v.value.trim();tip.textContent=tip.hidden?'':'작성 중인 의견이 있습니다. 먼저 보내거나 입력란을 비워야 승인·완료할 수 있습니다.';plans29.set(id,v.value);b.disabled=!!(sending||outstanding||pendingMobile()||!v.value.trim()||enc.encode(JSON.stringify(v.value)).length>1150)};v.oninput();
   b.onclick=()=>advance(b,x.rid,'feedback',tag,{text:v.value.trim()});
  }
  function offer(d,x,tag){
@@ -2048,18 +2049,31 @@ const phone=(()=>{
   const state=failed?'연결 확인 필요':(['시작 대기','토론 중','승인 대기','제작 요청 중','검수 대기','작업 완료'][n]);
   const hint=failed?(pr.x.action==='project6'?'하크 연결 신호와 PC 작업실 상태를 확인하세요.':'PC의 연결 상태와 프로젝트 기록을 확인하세요.'):[ '참여자 연결 상태를 확인하세요.', '모델이 의견을 대조해 담당 업무를 정합니다.', '아래 배정안을 읽고 승인하거나 의견을 남겨 주세요.', '승인 요청을 보냈습니다. 결과가 오면 검수할 수 있습니다.', '결과를 읽고 완료하거나 수정 의견을 남겨 주세요.', '완성본을 저장하거나 다음 작업을 시작할 수 있습니다.' ][n];
   block(area,'strong',state+' · '+(old.length+1)+'차','status30');block(area,'p',hint);
+  if(!failed&&(n===1||n===3)){
+   const at=new Date((n===1?cur:approval).x.created*1000).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+   block(area,'p',at+' 요청 · '+(n===3?'모델별 원고와 GPT 통합본':'교차 의견과 GPT 배정안')+'을 기다립니다. 완료되면 자동으로 갱신됩니다.','mine30');
+  }
   if(old.length){
    block(area,'p','내 의견 · '+old.at(-1).comment,'mine30');
+   if(plan&&!plan.clipped){
+    const before=old.at(-1).step.assignments||{},after=plan.assignments||{};
+    const changed=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(r=>roles[r]&&before[r]!==after[r]);
+    if(!approval)block(area,'strong','재승인 필요 · 이전 승인은 이어지지 않습니다.');
+    if(changed.length){
+     const cmp=block(area,'details','');block(cmp,'summary','달라진 업무 비교 · '+changed.map(r=>roles[r][0]).join(' · '));
+     for(const r of changed){block(cmp,'b',roles[r][0]);block(cmp,'p','이전 · '+(before[r]||'배정 없음'));block(cmp,'p','이번 · '+(after[r]||'배정 없음'),'mine30')}
+    }else block(area,'p','담당 업무 문구는 같습니다. 종합 계획의 변경점을 확인하세요.');
+   }
    const log=block(area,'details','');block(log,'summary','이전 버전 및 수정 의견 '+old.length+'건');
    old.forEach(({step,delivery,comment},i)=>{const card=block(log,'details','');block(card,'summary',(i+1)+'차 · '+comment.slice(0,36));block(card,'p',step.text);if(delivery)block(card,'p',delivery.text);block(card,'p','내 의견 · '+comment)});
   }
   if(plan&&!failed&&(!approval||delivery)&&!(delivery||plan).clipped)feedback30(area,x,(delivery||plan).tag,pr);
   const goal=block(area,'details','');block(goal,'summary','작업 범위와 검수 기준');block(goal,'p',pr.x.brief);
-  if(delivery)block(area,'p',Object.keys(delivery.reviews).length+'명 원고 수신 · GPT 통합본 도착');
+  if(delivery)block(area,'p',delivery.clipped?'통합본 일부 수신 · 전체 본문을 확인하세요.':Object.keys(delivery.reviews).length+'명 원고 수신 · GPT 통합본 도착');
   if(plan&&!plan.clipped){
    const team=block(area,'details','');block(team,'summary','모델별 업무 · '+Object.keys(plan.assignments).length+'명');
    for(const [r,v] of Object.entries(plan.assignments)){
-    author(team,r,delivery?(r==='gpt'?'통합본 제출':'제출'):(n===3?'제작 요청':'배정'));block(team,'p',v);
+    author(team,r,delivery?(r==='gpt'?'통합본 제출':delivery.reviews[r]?'제출':'수신 미확인'):(n===3?'제작 요청':'배정'));block(team,'p',v);
    }
   }
   const goto=(label,node)=>{const b=block(area,'button',label,'phAction');b.type='button';b.onclick=()=>{const target=d.querySelectorAll('.phStep')[node];if(target){const group=target.closest('details');if(group)group.open=true;list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top}}};
@@ -2117,7 +2131,15 @@ const phone=(()=>{
      const cancel=block(panel,'button','취소','phCancel'),ok=block(panel,'button',i===1?'배정 승인 확정':'작업 완료 확정','phAction');
      cancel.type=ok.type='button';
      cancel.onclick=()=>{if(!sending){panel.remove();b.hidden=b.disabled=false;b.focus()}};
-     ok.onclick=()=>advance(ok,x.rid,action,tag);
+     ok.onclick=()=>{
+      if(plans29.get(x.rid+'/'+tag)?.trim()){
+       cancel.onclick();
+       const field=d.querySelector('.p29 textarea');
+       if(field){field.closest('details').open=true;field.focus()}
+       return;
+      }
+      return advance(ok,x.rid,action,tag);
+     };
      cancel.focus();
     };
     return;
