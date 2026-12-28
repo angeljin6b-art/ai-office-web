@@ -811,7 +811,7 @@ span.officeMark.om-gemini,#phone17 .officeMark.om-gemini{background:#ecf2ff;colo
 span.officeMark.om-muse,#phone17 .officeMark.om-muse{background:#f2edff;color:#7951ba}
 span.officeMark.om-pickle,#phone17 .officeMark.om-pickle{background:#e6f7dc;color:#427e26}
 span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9a5c09}
-</style></head>
+</style><style>#desk .aoFile{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin:8px 0}#desk .aoFile small{margin:0;font-size:12px;color:inherit}#desk .aoFile button{padding:8px 12px;font-size:14px;min-height:42px;border-radius:12px;background:transparent;border:1px solid #74888e;color:inherit}#desk #phAgreeBox{display:block;margin:12px 0;font-size:14px;line-height:1.6}#desk #phAgree{width:18px;height:18px;vertical-align:middle}#desk #phone17 #phList .phMine{max-height:35vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#desk #phone17 .phRecord b{overflow-wrap:anywhere}</style></head>
 <body>
   <header class="app-header">
     <div class="header-row">
@@ -866,8 +866,8 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
  <p>PC 회의실에서 <b>모바일 연결 및 설정 → 상시 수신 연결</b>을 처음 한 번만 선택하세요. 상시 수신은 Windows 로그인 후 브라우저를 닫아도 유지됩니다. PC 로그인은 최대 30일 뒤 갱신하세요. 브라우저 수신은 시간 제한 없이 두 탭을 열어 두는 동안 유지됩니다. PC 전원과 인터넷이 필요합니다.</p>
  <p>휴대폰에서는 이 웹 주소를 열고 PC 수신 탭과 같은 계정으로 로그인하세요. 다른 와이파이나 이동통신망에서도 이 주소를 이용하세요. PC 전용 주소는 휴대폰에서 열리지 않습니다.</p>
  </details>
- <label for="phText" id="phLimit">공개 가능한 안건 · 350자 이내</label>
- <textarea id="phText" rows="3" maxlength="350" autocomplete="off" spellcheck="false" placeholder="개인정보와 기밀은 제외하세요."></textarea>
+ <label for="phText" id="phLimit">공개 가능한 안건 · 20,000자 이내</label>
+ <textarea id="phText" rows="3" autocomplete="off" spellcheck="false" placeholder="개인정보와 기밀은 제외하세요."></textarea><div class="aoFile"><button type="button" id="phTextPick">＋ 파일 첨부</button><input id="phTextFile" hidden type="file" multiple accept=".txt,.md,.csv,.json"><small>UTF-8 · TXT, MD, CSV, JSON · 파일명 없이 본문으로 추가</small><small role="status" id="phTextNote"></small></div><label id="phAgreeBox" hidden><input id="phAgree" type="checkbox"> 개인정보와 기밀이 없는 본문을 선택한 구독 모델에 보내는 데 동의합니다. 긴 글은 분할해 한 번에 보내며 사용량이 늘어납니다.</label>
  <div id="phSeats"></div>
  <div id="phRelay" hidden>
   <label><input id="phAutoMuse" type="checkbox" autocomplete="off" aria-describedby="phRelayNote" disabled>뮤즈·피클 자동 중계</label>
@@ -889,7 +889,7 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
 <small>전송 전 안건과 참여자를 확인하세요.</small></div>
 
 <div class="line"><label for="topic"><b>새 안건</b></label><select id="kind" aria-label="회의 유형"><option value="auto">자동 분류</option></select></div>
-<textarea id="topic" maxlength="2000" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea>
+<textarea id="topic" rows="3" placeholder="무엇을 결정할까요? 원하는 결과와 조건을 적어 주세요."></textarea><div class="aoFile"><button type="button" id="topicPick">＋ 파일 첨부</button><input id="topicFile" hidden type="file" multiple accept=".txt,.md,.csv,.json"><small>UTF-8 · TXT, MD, CSV, JSON · 파일명 없이 본문으로 추가</small><small role="status" id="topicNote"></small></div>
 <div class="line"><b>참여 모델 <span id="count"></span></b><div class="modes"><button id="recommend">자동 추천</button><button id="everyone">전원 선택</button></div></div>
 <div id="roster"></div>
 <div class="path" aria-live="polite"><b id="mode"></b><div id="route"></div></div>
@@ -1729,8 +1729,12 @@ function arrange(){
  $('recommend').setAttribute('aria-pressed',String(!manual));$('everyone').setAttribute('aria-pressed',String(p.length===6));
  $('count').textContent=p.length+' / 6';$('mode').textContent=(manual?'직접 선택':'자동 추천')+' · '+titles[k];
  $('route').textContent=p.length?pathOf(p)+(p.includes('gpt')?'':' · 회신만 수집'):'참여 모델을 한 개 이상 선택하세요.';
- $('launch').disabled=starting||!!pcJobs.get($('topic').value.trim())?.locked||!p.length||!$('topic').value.trim();$('remote').hidden=DEMO;$('remote').disabled=!ready||starting||$('launch').disabled;
+ const raw=$('topic').value,large=raw.length>2000||raw.includes('[첨부 본문]');
+ $('remote').textContent=large?'암호화 회의 준비':'서버 회의 시작';
+ $('launch').disabled=raw.length>20000||starting||!!pcJobs.get($('topic').value.trim())?.locked||!p.length||!$('topic').value.trim();$('remote').hidden=DEMO;$('remote').disabled=!ready||starting||$('launch').disabled;
  $('reason').textContent=(DEMO?'이 화면에서는 서버 전송을 할 수 없습니다.':ready?'서버 회의는 로그인한 기기에서 함께 봅니다. 모델별 전달 방식을 확인하세요.':caps?'서버에서 지원하는 참여 조합으로 변경하세요.':'서버 연결을 확인하고 있습니다.')+' 직접 기록은 다른 앱에서 받은 답변을 붙여 넣는 수동 방식입니다. 자동 전송되지 않습니다.';
+ if(large)$('reason').textContent=raw.length+' / 20,000자 · 장문과 첨부는 암호화하여 PC 구독으로 전달합니다. GPT와 Gemini 또는 Claude를 선택하세요.';
+ else $('reason').textContent=raw.length+' / 20,000자 · '+$('reason').textContent;
  $('availability').textContent=LOCAL?'직접 기록 · 자동 전송 없음':DEMO?'미리보기 · 실제 모델 호출 없음':caps?.mixed?'서버 연결됨 · 모델별 전송 방식 확인':caps?'서버 등록 '+caps.agents.length+'개 · 접속은 회신으로 확인':'서버 연결 대기 · PC 회의는 별도 연결';
 }
 let starting=false;
@@ -1796,7 +1800,7 @@ let vaultFlight=null,vaultRetry=0;
 let vault=null,archived=[],archiveBusy=false,archiveDirty=false,archiveWarning='';
 function validateSnapshot(m){
  const ok=s=>typeof s==='string'&&s.trim().length>0;
- if(!m||!ok(m.topic)||m.topic.length>2000||!Object.hasOwn(titles,m.kind)||!Array.isArray(m.plan)||!m.plan.length||m.plan.length>6||m.plan.some(a=>!Object.hasOwn(roles,a))||new Set(m.plan).size!==m.plan.length||!Array.isArray(m.turns)||m.turns.length>m.plan.length)throw Error('format');
+ if(!m||!ok(m.topic)||m.topic.length>20000||!Object.hasOwn(titles,m.kind)||!Array.isArray(m.plan)||!m.plan.length||m.plan.length>6||m.plan.some(a=>!Object.hasOwn(roles,a))||new Set(m.plan).size!==m.plan.length||!Array.isArray(m.turns)||m.turns.length>m.plan.length)throw Error('format');
  const turns=m.turns.map((t,i)=>{
  if(!t||t.agent!==m.plan[i]||!ok(t.reply)||t.reply.length>8000)throw Error('reply');
  return {agent:t.agent,reply:t.reply,via:['api','relay','pc','file'].includes(t.via)?t.via:'manual'}});
@@ -1970,7 +1974,7 @@ const phone=(()=>{
  const format=p=>p.map(a=>roles[a][0]).join(' → ');
  const active=()=>!!session && token===session && !DEMO && !!vault;
  const valid=(x,rid)=>x && x.rid===rid && /^[0-9a-f]{32}$/.test(rid) && Number.isSafeInteger(x.created) &&
-  typeof x.topic==='string' && x.topic.trim().length>0 && x.topic.length<=350 && Array.isArray(x.plan) &&
+  typeof x.topic==='string' && x.topic.trim().length>0 && x.topic.length<=20000 && Array.isArray(x.plan) &&
   x.plan.length>=2 && x.plan[x.plan.length-1]==='gpt' && new Set(x.plan).size===x.plan.length && x.plan.slice(0,-1).every(a=>seats.includes(a));
  async function cipher(key,kind,rid,value,unseal=false){
   const a=enc.encode('office-phone/17/'+kind+'/'+rid);
@@ -1983,6 +1987,65 @@ const phone=(()=>{
   const out=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:a},key,enc.encode(JSON.stringify(value)));
   return packBytes(Uint8Array.from([...iv,...new Uint8Array(out)]));
  }
+ async function streamBytes(data,codec){
+  const reader=new Blob([data]).stream().pipeThrough(codec).getReader(), out=new Uint8Array(65000);
+  let size=0;
+  for(;;){
+   const {value,done}=await reader.read();
+   if(done)return out.slice(0,size);
+   if(size+value.length>out.length){await reader.cancel();throw Error()}
+   out.set(value,size);size+=value.length;
+  }
+ }
+ async function longPacket(key,x){
+  const raw=enc.encode(JSON.stringify(x)),iv=crypto.getRandomValues(new Uint8Array(12));
+  let zip=raw;
+  if(typeof CompressionStream==='function')try{zip=await streamBytes(raw,new CompressionStream('gzip'))}catch{}
+  const plain=zip.length<raw.length?[71,...zip]:[82,...raw];
+  const aad=enc.encode('office-phone/27/request/'+x.rid);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,new Uint8Array(plain));
+  const b=packBytes(Uint8Array.from([...iv,...new Uint8Array(data)])),parts=[];
+  for(let i=1800;i<b.length;i+=9600)parts.push(b.slice(i,i+9600));
+  if(parts.length>9)throw Error();
+  return {parts,packet:{kind:'routine',request_id:'AO27-'+x.rid,plan:['gpt'],topic:'AO27Q.'+parts.length+'.'+b.slice(0,1800)}};
+ }
+ async function longRead(key,m,rows){
+  const rid=m.request_id.slice(5),head=/^AO27Q\.([0-9])\.([A-Za-z0-9+/=]{1,1800})$/.exec(m.topic);
+  if(!head)throw Error();
+  let b=head[2];
+  for(let i=0;i<+head[1];i++){
+   const found=rows.filter(r=>r.request_id==='AX27-'+rid+'-'+i),a=found[0],v=a?.turns?.[0];
+   if(found.length!==1||a.status!=='completed'||String(a.plan)!=='gpt'||a.kind!=='routine'||a.turns.length!==1||v.agent!=='gpt'||!a.topic.startsWith('AO27P.')||!v.reply.startsWith('AO27P.')||a.topic.length>1906||v.reply.length>7706)throw Error();
+   b+=a.topic.slice(6)+v.reply.slice(6);
+  }
+  const blob=unpackBytes(b),aad=enc.encode('office-phone/27/request/'+rid);
+  const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:aad},key,blob.slice(12)));
+  if(![71,82].includes(raw[0]))throw Error();
+  const plain=raw[0]===71?await streamBytes(raw.slice(1),new DecompressionStream('gzip')):raw.slice(1);
+  if(plain.length>65000)throw Error();
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+ }
+ async function uploadParts(c,g,signal){
+  const parts=c.parts||[];
+  for(let i=0;i<parts.length;i++){
+   if(g!==generation||!active())throw Error();
+   txt('phStatus','암호화 자료 저장 중 '+(i+1)+' / '+parts.length);
+   const p=parts[i],topic='AO27P.'+p.slice(0,1900),reply='AO27P.'+p.slice(1900);
+   const r=await postDesk('start',{kind:'routine',request_id:'AX27-'+c.rid+'-'+i,plan:['gpt'],topic},signal);
+   if(g!==generation||!active()||r.topic!==topic)throw Error();
+   const saved=r.status==='completed'?r:await postDesk('turn',{id:r.id,step:0,agent:'gpt',mode:'manual',reply},signal);
+   if(saved.status!=='completed'||saved.turns[0]?.reply!==reply)throw Error();
+  }
+ }
+ function stage(text,p){
+  if(!active()||receive||sending||outstanding||!ready)return toast('PC 회의 연결과 요청 상태를 먼저 확인하세요.');
+  if(draft()&&draft()!==text)return toast('PC 회의 입력란에 작성 중인 다른 안건이 있습니다.');
+  box.open=true;more=false;writing=true;autoMuse.checked=false;
+  for(const a of seats)$('ph_'+a).checked=p.includes(a);
+  $('phText').value=text;$('phAgree').checked=false;history();preview();
+  $('phText').focus();box.scrollIntoView({block:'start'});
+  toast('선택한 모델과 전체 내용을 확인한 후 PC에 회의를 요청하세요.',4500);
+ }
  const autoMuse=$('phAutoMuse');
  const draft=()=>$('phText').value.trim().normalize('NFC');
  const withoutPrefix=t=>t.replace(/^(?:공개|기획)중계 /,'').trimStart();
@@ -1992,17 +2055,19 @@ const phone=(()=>{
   const relayPrefix=p.includes('pickle')?'기획중계 ':'공개중계 ';
   $('phRelay').hidden=autoMuse.disabled=receive||!extra.length;
   if(autoMuse.disabled)autoMuse.checked=false;
-  const relay=autoMuse.checked, limit=relay?350-relayPrefix.length:350;
+  const relay=autoMuse.checked, limit=relay?350-relayPrefix.length:p.some(a=>['muse','pickle','hark'].includes(a))?350:20000;
   const fileNote=[extra.length&&!relay?extra.map(a=>roles[a][0]).join('·')+' · PC 파일 교환':'',p.includes('hark')?'하크 자동 중계 불가 · PC 파일 교환':''].filter(Boolean).join(' ');
   $('phFiles').hidden=!fileNote;txt('phFiles',fileNote);
-  txt('phLimit','공개 가능한 안건 · '+limit+'자 이내');
+  const attached=raw.includes('[첨부 본문]'),long=raw.length>350||attached;
+  $('phAgreeBox').hidden=!long;
+  txt('phLimit','안건과 첨부 · '+raw.length+' / '+limit+'자');
   const subject=relay?withoutPrefix(raw):raw,topic=relay?relayPrefix+subject:subject;
   const reserved=/^[\s\u001c-\u001f\u0085]*(?:공개|기획)중계(?:\s|$)/.test(subject.normalize('NFKC'));
   const same=tasks.find(({x})=>!x.root&&withoutPrefix(x.topic)===subject && String(x.plan)===String(p));
   const unsafe=/(?:@|https?:|file:|[a-z]:[\\/]|(?:\+82|01[016789])[- .]?\d{3,4}[- .]?\d{4}|\d{6}[- ]?[1-8]\d{6}|(?:\d[. -]?){13,}|[a-z0-9_+=/-]{40,}|비밀번호|인증번호|bearer\s|sk-[\w-]{10,}|api[_ -]?key|password|token\s*[:=])/i.test(topic.normalize('NFKC'));
-  const err=navigator.onLine===false?'인터넷 연결을 확인하세요.':!ready?'목록 확인 중':!active()?'계정 확인 필요':pendingMobile()?'다른 요청을 처리 중입니다. 작성은 계속할 수 있습니다.':reserved?'안건 앞의 ‘공개중계’ 또는 ‘기획중계’를 지워 주세요. 자동 중계 시에만 붙는 문구입니다.':subject.length>limit?'안건을 '+limit+'자 이내로 줄여 주세요.':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
+  const err=navigator.onLine===false?'인터넷 연결을 확인하세요.':!ready?'목록 확인 중':!active()?'계정 확인 필요':pendingMobile()?'다른 요청을 처리 중입니다. 작성은 계속할 수 있습니다.':reserved?'안건 앞의 ‘공개중계’ 또는 ‘기획중계’를 지워 주세요. 자동 중계 시에만 붙는 문구입니다.':(attached||subject.length>350)&&limit<20000?'긴 글과 첨부는 뮤즈·피클·하크를 해제하세요.':subject.length>limit?'안건을 '+limit+'자 이내로 줄여 주세요.':p.length<2?'검토자를 선택하세요':unsafe?'연락처·링크·식별자 등을 제거하세요':same?'이미 요청한 안건입니다. 아래에서 결과를 확인하세요.':count>=50?'서버 50건 한도에 도달했습니다. PC 회의실을 이용하세요.':'';
   txt('phPreview',err||format(p)+' · 기억 제외'+(relay?' · 평문 중계 '+subject.length+'/'+limit+'자':''));
-  $('phSend').disabled=!!err || !!outstanding || sending || receive || !subject || topic.length>350;
+  $('phSend').disabled=!!err || !!outstanding || sending || receive || !subject || topic.length>20000||(long&&!$('phAgree').checked);
   return {topic,plan:p};
  }
  const list=$('phList'),older=$('phOlder'),find=$('phFind'),versions=new WeakMap();
@@ -2043,7 +2108,7 @@ const phone=(()=>{
    if(!more||q&&!el.textContent.toLowerCase().includes(q))continue;
    const row=document.createElement('button');row.className='phRecord';
    row.type='button';row.setAttribute('aria-current',String(chosen));
-   block(row,'b',el.dataset.topic);
+   block(row,'b',el.dataset.topic.length>100?el.dataset.topic.slice(0,100)+'…':el.dataset.topic);
    block(row,'small',el.dataset.date+' · '+el.children[0].textContent);
    row.onclick=()=>{selected=el.dataset.rid;more=writing=false;history();list.focus();jump()};
    items.push(row);
@@ -2123,11 +2188,11 @@ const phone=(()=>{
  async function feed(rows){
   if(!active())return;
   const g=generation, key=vault.key, found=[];let failed=0;
-  for(const m of rows.filter(m=>m.request_id?.startsWith('AO17-'))){
+  for(const m of rows.filter(m=>/^AO(17|27)-/.test(m.request_id))){
    try{
     const rid=m.request_id.slice(5);
-    if(!m.topic.startsWith('AO17Q.')||String(m.plan)!=='gpt')throw Error();
-    const x=await cipher(key,'request',rid,m.topic.slice(6),true);
+    const large=m.request_id.startsWith('AO27-');if(!large&&!m.topic.startsWith('AO17Q.')||String(m.plan)!=='gpt')throw Error();
+    const x=large?await longRead(key,m,rows):await cipher(key,'request',rid,m.topic.slice(6),true);
     if(x?.root!==undefined?!validStep(x,rid):!valid(x,rid))throw Error();
     let result=null;
     if(m.status==='completed'){
@@ -2159,7 +2224,7 @@ const phone=(()=>{
    if(candidate){
     selected=candidate.rid;writing=more=false;
     if(draft()===candidate.input)$('phText').value='';
-    autoMuse.checked=false;
+    autoMuse.checked=false;$('phAgree').checked=false;$('phTextNote').textContent='';
    }
    outstanding=null;candidate=null;if(!failed)txt('phStatus','서버 접수 완료 · 아래에서 결과를 확인하세요.');
   }
@@ -2180,16 +2245,27 @@ const phone=(()=>{
   try{
    if(!candidate||candidate.topic!==data.topic||String(candidate.plan)!==String(data.plan)){
     const rid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''), x={rid,created:now(),...data};
+    if(data.topic.length>350||data.topic.includes('[첨부 본문]')){
+     const framed=await longPacket(vault.key,x);
+     if(!active()||g!==generation)return;
+     candidate={...data,input,rid,...framed};
+    }else{
     const topic='AO17Q.'+await cipher(vault.key,'request',rid,x);
     if(!active()||g!==generation||topic.length>2000)throw Error();
     candidate={...data,input,rid,packet:{kind:'routine',request_id:'AO17-'+rid,plan:['gpt'],topic}};
+    }
    }
-   outstanding=candidate.rid;
-   const deadline=requestTimeout(75000);
-   try{await postDesk('start',candidate.packet,deadline.signal)}finally{deadline.end()}
+   const c=candidate,n=(c.parts?.length||0)+1;
+   if(count+n>50){txt('phStatus','보관함이 부족합니다. 필요 '+n+'칸, 남은 '+(50-count)+'칸 · PC 회의실을 이용하세요.');return}
+   const deadline=requestTimeout(120000);
+   try{
+    if(c.parts)await uploadParts(c,g,deadline.signal);
+    if(!active()||g!==generation||draft()!==input||String(plan())!==String(c.plan)||c.parts&&!$('phAgree').checked)return;
+    outstanding=c.rid;
+    await postDesk('start',c.packet,deadline.signal)}finally{deadline.end()}
    if(g!==generation||!active())return;
    ready=false;txt('phStatus','접수 기록을 확인합니다.');await refresh();
-  }catch{if(g===generation){ready=false;txt('phStatus','접수 여부 미확인 · 결과 다시 보기를 먼저 눌러 주세요.')}}
+  }catch{if(g===generation){ready=false;txt('phStatus',outstanding?'접수 여부 미확인 · 결과 다시 보기를 먼저 눌러 주세요.':'자료 저장 실패 · 모델 요청 없음. 결과 다시 보기를 누르세요.')}}
   finally{if(g===generation){sending=false;preview();}}
  }
  function reset(){
@@ -2214,7 +2290,7 @@ const phone=(()=>{
   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id='ph_'+a;
   input.checked=a==='gemini'||a==='claude';input.onchange=()=>{autoMuse.checked=false;preview()};label.append(input,roles[a][0]);$('phSeats').append(label);
  }
- autoMuse.onchange=preview;$('phText').oninput=preview;$('phSend').onclick=send;$('phRead').onclick=refresh;
+ $('phAgree').onchange=preview;autoMuse.onchange=preview;$('phText').oninput=()=>{$('phAgree').checked=false;$('phTextNote').textContent='';preview()};$('phSend').onclick=send;$('phRead').onclick=refresh;
  box.ontoggle=()=>{if(box.open)refresh()};
  window.addEventListener('pagehide',reset);
  window.addEventListener('pageshow',e=>{if(e.persisted)start()});
@@ -2233,7 +2309,7 @@ const phone=(()=>{
  window.addEventListener('offline',()=>{if(active()){ready=false;preview();txt('phStatus','오프라인입니다. 연결이 돌아오면 결과만 다시 확인합니다.')}});
  window.addEventListener('online',()=>{if(active()&&box.open&&!document.hidden)refresh()});
  document.addEventListener('visibilitychange',()=>{if(active()&&box.open&&!document.hidden)refresh()});
- return {reset,start,feed,refresh,poll};
+ return {reset,start,feed,refresh,poll,stage};
 })();
 
 async function openVault(){
@@ -2315,6 +2391,30 @@ $('archiveFile').onchange=async e=>{
 function downloadOffice(data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='office-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 $('archiveExport').onclick=()=>downloadOffice(archived);
 
+function setupAttachment(id){
+ const el=$(id),pick=$(id+'File'),note=$(id+'Note');
+ $(id+'Pick').onclick=()=>pick.click();
+ pick.onchange=async()=>{
+  const files=[...pick.files],before=el.value,session=token;pick.value='';
+  if(!files.length)return;
+  try{
+   if(files.length>8||files.some(f=>!/[.](txt|md|csv|json)$/i.test(f.name)||f.size>81000))throw Error();
+   const parts=[];
+   for(const file of files){
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).replace(/\r\n?/g,'\n').replace(/\t/g,'  ');
+    if(!text.trim()||/[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\ufeff]/.test(text))throw Error();
+    parts.push('[첨부 본문]\n'+text);
+   }
+   if(token!==session||before!==el.value)return;
+   const merged=[before,...parts].filter(Boolean).join('\n\n');
+   if(merged.length>20000){note.textContent='합계 '+merged.length+'자입니다. 2만 자를 넘어 추가하지 않았습니다.';return}
+   el.value=merged;el.dispatchEvent(new Event('input'));
+   note.textContent='본문에 '+files.length+'건 추가됨 · 입력칸에서 편집하거나 지울 수 있습니다.';
+   el.focus();el.setSelectionRange(before.length,before.length);
+  }catch{note.textContent='UTF-8 텍스트 파일을 확인하세요. 한 번에 최대 8개이며 추가한 내용은 없습니다.'}
+ };
+}
+setupAttachment('topic');setupAttachment('phText');
 function records(){return local.concat(remote)}
 const portals={gpt:'https://chatgpt.com/',muse:'https://muse.ai/',pickle:'pickle-desktop://',hark:'https://hark.com/',claude:'https://claude.ai/new',gemini:'https://gemini.google.com/app'};
 let agyBusy=false;
@@ -2559,10 +2659,15 @@ async function syncCouncil(){if(phFocused){if(!document.hidden&&!$('desk').hidde
  const session=token;refreshing=true;
  try{const c=await apiFetch('/api/council/capabilities');if(session!==token)return;
  const data=await apiFetch('/api/council/feed');if(session!==token)return;
- await phone.feed(data.items);if(session!==token)return;data.items=data.items.filter(item=>!item.request_id?.startsWith('AO17-'));const changed=JSON.stringify(caps)!==JSON.stringify(c);caps=c;if(changed||JSON.stringify(remote)!==JSON.stringify(data.items)){remote=data.items;draw()}
+ await phone.feed(data.items);if(session!==token)return;data.items=data.items.filter(item=>!/^A(O17|O27|X27)-/.test(item.request_id));const changed=JSON.stringify(caps)!==JSON.stringify(c);caps=c;if(changed||JSON.stringify(remote)!==JSON.stringify(data.items)){remote=data.items;draw()}
  }catch{if(session===token){caps=null;draw()}}finally{refreshing=false;arrange();pumpRelay()}}
 $('remote').onclick=async()=>{const topic=$('topic').value.trim(),kind=kindOf();if(!topic||pcJobs.get(topic)?.locked||!caps||DEMO||!token||$('remote').disabled)return;
- const session=token,plan=selected();if(!plan.length||starting||$('remote').hidden)return;starting=true;
+ const session=token,plan=selected();if(!plan.length||starting||$('remote').hidden)return;
+ if($('topic').value.length>2000||topic.includes('[첨부 본문]')){
+  if(plan.length<2||plan.at(-1)!=='gpt'||plan.some(a=>!['gpt','claude','gemini'].includes(a)))return toast('장문과 첨부에는 GPT와 Gemini 또는 Claude만 선택하세요.');
+  return phone.stage(topic,plan);
+ }
+ starting=true;
  if(!pendingKey||pendingKey.topic!==topic||pendingKey.kind!==kind||JSON.stringify(pendingKey.plan)!==JSON.stringify(plan))pendingKey={topic,kind,plan,request_id:crypto.randomUUID()};
  $('remote').disabled=true;
  const chain=$('autoRelay').checked&&!$('relayChoice').hidden?prefixOf(plan):[];
