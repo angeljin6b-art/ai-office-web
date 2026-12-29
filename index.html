@@ -883,7 +883,7 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
 </div>
 <div class="localDesk16"><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer">내 PC 회의실 열기 ↗</a><span>프로젝트 기억 · 번호 없이 회의 시작<br>AI Office 1.6 이상을 설치한 Windows PC에서 이용하세요. 아래는 기존 번호 연결 방식입니다.</span></div>
 <details id="phone17" hidden>
- <summary>회의 · 프로젝트 <span id="phBadge">통합 3.5</span></summary>
+ <summary>회의 · 프로젝트 <span id="phBadge">통합 3.5.1</span></summary>
  <p class="room30">같은 계정이면 PC와 휴대폰에서 같은 기록을 봅니다. 새 작업을 실행할 때는 연결된 PC가 필요합니다.</p>
  <details id="net33"><summary>연결 점검</summary>
   <p id="net33state" role="status">최근 서버 응답을 확인하고 있습니다.</p>
@@ -2017,13 +2017,20 @@ const phone=(()=>{
  const show31=m=>[m.step??statuses31[m.state]?.[0]??0,statuses31[m.state]?.[1]||'확인 대기'];
  const busy31=()=>!!pending31||space31.some(p=>p.items.some(m=>['working','discussing','pending'].includes(m.state)));
  async function decode31(rows,key){
-  const projects=new Map(),wait=new Map(),acks=new Map();
+  const projects=new Map(),wait=new Map(),acks=new Map(),commands=new Map();
+  let recent=null;
   let at=0,broken=false;
   for(const row of rows.filter(r=>/^AO31-/.test(r.request_id)).reverse()){
    const rid=row.request_id.slice(5);
    if(!/^[a-f0-9]{32}$/.test(rid)||String(row.plan)!==String(lanes31)||!row.topic.startsWith('AO31Q.'))throw Error();
    const h=await cipher(key,'workspace',rid,row.topic.slice(6),true);
-   if(h.op==='cmd')wait.set(rid,h.created);
+    if(h.op==='cmd'){
+     wait.set(rid,h.created);
+     if(h.cmd&&Object.hasOwn(titles31,h.cmd.action)){
+      const {pid,id,version,action}=h.cmd;
+      commands.set(rid,{pid,id,version,action});
+     }
+    }
    const ts=row.turns;
    if(ts.length>6||ts.some((t,i)=>t.agent!==lanes31[i]||!/^AO31R\.[1-6]\./.test(t.reply)))throw Error();
    for(let i=0;i<ts.length;){
@@ -2043,12 +2050,27 @@ const phone=(()=>{
      if(!p||!/^[a-f0-9]{24,32}$/.test(m.id)||!/^[a-f0-9]{32}$/.test(m.version)||!Array.isArray(m.actions)||!m.plan.every(r=>lanes31.includes(r)))throw Error();
      p.items=p.items.filter(k=>k.id!==m.id);p.items.push(m);
     }
-    for(const [id,s] of Object.entries(doc.ack)){acks.set(id,s);wait.delete(id)}
+    for(const [id,s] of Object.entries(doc.ack)){acks.set(id,s);wait.delete(id);
+     const c=commands.get(id);
+     if(c&&s==='blocked'){
+      const busy=[...projects.values()].some(p=>p.items.some(m=>m.id!==c.id&&['pending','working','discussing'].includes(m.state)));
+      recent={...c,busy,why:doc.reasons?.[id],at:doc.at,age:now()-doc.at};
+     }else if(c&&recent&&recent.id===c.id&&recent.pid===c.pid)recent=null;}
     at=doc.at;broken=false;i+=n;
    }
   }
   for(const p of projects.values())p.items.sort((a,b)=>String(b.created).localeCompare(a.created));
-  return {projects:[...projects.values()].reverse(),at,wait,acks,broken};
+  return {projects:[...projects.values()].reverse(),at,wait,acks,broken,recent};
+ }
+ let recent351=null;
+ const active351=()=>space31.some(p=>p.items.some(m=>['pending','working','discussing'].includes(m.state)));
+ function report351(el,p,m){
+  const r=recent351;
+  if(!r||r.age>3600||p&&(p.id!==r.pid||m.id!==r.id||m.version!==r.version))return;
+  const name=space31.find(x=>x.id===r.pid)?.name||'프로젝트';
+  const reasons={busy:'다른 회의가 진행 중이었습니다. 끝난 뒤 진행해 주세요.',changed:'진행 단계가 바뀌었습니다. 최신 계획을 확인하세요.',expired:'접수 시간이 지났습니다.',duplicate:'이미 처리한 요청입니다. 다시 보내지 마세요.',offline:'PC 연결 종료 또는 업데이트 중이었습니다.'};
+  const why=reasons[r.why]||(r.busy?'당시 다른 회의가 진행 중이었습니다. 상세 사유는 기록되지 않았습니다.':'상세 사유가 기록되지 않았습니다. 최신 단계를 확인하세요.');
+  block(el,'p',new Date(r.at*1000).toLocaleTimeString('ko-KR')+' · '+name+' · '+titles31[r.action]+' 미실행\n'+why,'phWarn');
  }
  let follow35=null,jump35='',first35=true;
  const key35=(p,m)=>'ws-'+p.id+m.id;
@@ -2080,6 +2102,7 @@ const phone=(()=>{
  async function issue31(b,p,m,action,value=''){
   if(!active()||!ready||sending||pending31||unverified31||!b.isConnected||b.disabled||receive)return;
 
+  if(action!=='finish'&&active351()){txt('phStatus','다른 회의가 끝나면 진행해 주세요.');return}
   const cmd={pid:p.id,id:m?.id||'',version:m?.version||'',action,text:value.trim()};
   if(['feedback','new','follow34'].includes(action)&&!cmd.text)return;
   if(!window.confirm(p.name+' · '+(m?.title||'새 회의')+'\n'+titles31[action]+'\n'+(action==='follow34'?'이 완성본 전체와 새 지시를 Gemini, Claude, GPT에게 보내고 업무를 배정합니다. 제작 전 승인 단계에서 멈춥니다.':action==='finish'?'현재 통합본을 확정하고 저장합니다.':action==='new'?'Gemini, Claude, GPT가 안건을 검토합니다. 이전 원문과 메모는 자동 전달하지 않습니다.':'연결된 PC에 요청을 보냅니다. '+(m?.public?'공개 중계 작업입니다. 개인 정보를 입력하지 마세요.':''))))return;
@@ -2115,7 +2138,7 @@ const phone=(()=>{
   v.oninput=()=>{
    forms31.set(id,v.value);
    tip.textContent=v.value.length+' / '+v.maxLength+'자 · '+(seed?'완성본과 새 지시만 보냅니다. 메모와 대화는 제외합니다.':action==='new'?'입력란의 내용만 전송합니다.':(m.public?'공개 중계에 전달됩니다. ':'')+'이전 결과를 보관하고 새 배정안을 다시 승인합니다.');
-   go.disabled=!!(pending31||unverified31||!v.value.trim()||v.value.length>v.maxLength||enc.encode(JSON.stringify(v.value)).length>1120);
+   go.disabled=!!(active351()||pending31||unverified31||!v.value.trim()||v.value.length>v.maxLength||enc.encode(JSON.stringify(v.value)).length>1120);
   };v.oninput();
   go.onclick=()=>seed?issue31(go,p,m,'follow34',v.value):issue31(go,p,action==='new'?null:m,action,v.value);
   return {v,box};
@@ -2146,8 +2169,11 @@ const phone=(()=>{
   const track=block(area,'div','','pTrack');
   ['기획','배정','승인','제작','검수'].forEach((k,i)=>block(track,'span',(i<n?'✓ ':'')+k,i<n?'met':i===n&&n?'doing':''));
   block(area,'strong',(n?n+' / 5 완료 · ':'')+state,'status30');
-  const guide={planned:'담당 업무를 확인한 뒤 승인하거나 수정 의견을 남기세요.',review:'통합본을 읽고 작업을 완료하거나 수정 의견을 남기세요.',complete:'완성본을 확인하거나 다음 업무를 시작할 수 있습니다.',working:'모델별 제출물을 모은 뒤 GPT가 통합본을 만듭니다.',discussing:'교차 의견을 모아 업무를 배정하고 있습니다.',unknown:'응답이 확인되지 않았습니다. 중복 전송을 막기 위해 재실행을 잠갔습니다.'};
-  block(area,'p',notice31||(unverified31?'동기화 확인 중 · 작업 대기':pending31?'PC에서 요청을 확인하는 중입니다.':m.title.startsWith('보호된 안건')?'비공개 자료가 포함되어 PC에서 내용을 확인할 수 있습니다.':['planned','review'].includes(m.state)&&!m.actions.length?'이전 단계의 기록입니다. 같은 프로젝트에서 최신 안건을 선택하세요.':guide[m.state]||'아래에서 안건과 진행 상태를 확인하세요.'));
+  const guide={pending:'PC에서 안건을 접수했습니다. 모델 의견을 모으는 중입니다.',planned:'담당 업무를 확인한 뒤 승인하거나 수정 의견을 남기세요.',review:'통합본을 읽고 작업을 완료하거나 수정 의견을 남기세요.',complete:'완성본을 확인하거나 다음 업무를 시작할 수 있습니다.',working:'모델별 제출물을 모은 뒤 GPT가 통합본을 만듭니다.',discussing:'교차 의견을 모아 업무를 배정하고 있습니다.',unknown:'응답이 확인되지 않았습니다. 중복 전송을 막기 위해 재실행을 잠갔습니다.'};
+  report351(area,p,m);
+  const hold=active351()&&(m.actions.some(x=>x!=='finish')||m.follow34);
+  if(hold)block(area,'p','다른 회의 진행 중 · 끝나면 새 작업 버튼이 자동으로 활성화됩니다.','phNotice');
+  block(area,'p',(unverified31?'동기화 확인 중 · 작업 대기':pending31?'PC에서 요청을 확인하는 중입니다.':m.title.startsWith('보호된 안건')?'비공개 자료가 포함되어 PC에서 내용을 확인할 수 있습니다.':['planned','review'].includes(m.state)&&!m.actions.length?'이전 단계의 기록입니다. 같은 프로젝트에서 최신 안건을 선택하세요.':guide[m.state]||'아래에서 안건과 진행 상태를 확인하세요.'));
   for(const [phase,missing] of Object.entries(m.missing35||{})){
    for(const [r,note] of Object.entries(missing))block(area,'p',phase+' · '+(roles[r]?.[0]||r)+' '+note+' · 이 단계의 결과에 포함되지 않았습니다.','phWarn');
   }
@@ -2179,7 +2205,7 @@ const phone=(()=>{
   const form=m.actions.includes('feedback')?form31(area,p,m,'feedback'):null;
   for(const action of m.actions){
    if(action==='feedback'||!Object.hasOwn(titles31,action))continue;
-   const b=block(area,'button',titles31[action],'phAction');b.type='button';b.disabled=!!(pending31||unverified31);
+   const b=block(area,'button',titles31[action],'phAction');b.type='button';b.disabled=!!(pending31||unverified31||action!=='finish'&&active351());
    b.onclick=()=>{if(form?.v.value.trim()){form.box.open=true;form.v.focus();txt('phStatus','작성한 의견을 먼저 보내거나 지워 주세요.');return}return issue31(b,p,m,action)};
   }
   if(m.fromTag34)block(area,'small','이전 완성본 연결 · '+m.fromTag34);
@@ -2191,6 +2217,7 @@ const phone=(()=>{
   const el=document.createElement('section');el.className='ws31';
   const header=block(el,'div','','wsHead');block(header,'strong','전체 프로젝트 '+space31.length);
   const refreshBtn=block(header,'button','새로고침','phCancel');refreshBtn.type='button';refreshBtn.onclick=()=>refresh();
+  report351(el);
   if(notice31)block(el,'p',notice31,'phNotice');
   block(el,'small',unverified31?'동기화 확인 중':pending31?'PC 접수 확인 중':(at31?'마지막 변경 '+new Date(at31*1000).toLocaleString('ko-KR'):'PC 연결 대기'));
   for(const p of space31){
@@ -2616,7 +2643,7 @@ const phone=(()=>{
    for(const m of self.length?self:[null]){
     const id='ws-'+project.id+(m?.id||''),old=cards.get(id);
     const links=m?project.items.filter(t=>t.fromId35===m.id||m.fromId35===t.id||t.fromTag34&&t.fromTag34===m.tag||m.fromTag34&&m.fromTag34===t.tag).map(t=>[t.id,t.title,t.state]):[];
-    const sig=JSON.stringify([project.name,m,pending31,notice31,unverified31,links]);
+    const sig=JSON.stringify([project.name,m,pending31,notice31,unverified31,links,active351(),recent351?.at,recent351?.age>3600]);
     const a=old&&versions.get(old)===sig?old:workspaceCard31(project,m);
     versions.set(a,sig);wsCards.push(a);
     a.dataset.group=project.name;a.dataset.time=String(Date.parse(m?.created||'')/1000||0);
@@ -2679,7 +2706,7 @@ const phone=(()=>{
    history();list.scrollTop=0;list.focus();$('phNav').scrollIntoView?.({block:'nearest'});
   }else if(changed||!(more&&projectsOnly&&space31.length))history();
   if(changed&&nearEnd&&!more&&!list.hidden){if(out.find(e=>e.dataset.rid===selected)?.dataset.project)list.scrollTop=0;else jump()}
-  txt('phBadge',receive?'PC 수신용':'통합 3.5');
+  txt('phBadge',receive?'PC 수신용':'통합 3.5.1');
   preview();
  }
  function pump(){
@@ -2768,9 +2795,10 @@ const phone=(()=>{
     const ws=await decode31(rows,key);
     if(g!==generation||!active()||serial!==serial31)return;
     if(ws.at>=at31){
+     recent351=ws.recent;
      if(ws.acks.has(pending31)){
       const ack=ws.acks.get(pending31);
-      notice31=ack==='blocked'?'PC에서 요청을 거절했습니다. 최신 단계와 연결 및 사용 한도를 확인하세요.':ack==='unknown'?'접수 여부를 확인할 수 없습니다. 재전송하지 마세요.':'';
+      notice31=ack==='unknown'?'접수 여부를 확인할 수 없습니다. 재전송하지 마세요.':'';
       if(follow35?.rid===pending31){
        const f=follow35,p=ws.projects.find(p=>p.id===f.pid);
        const child=p?.items.find(t=>ack==='follow35.'+t.id&&t.fromId35===f.source);
@@ -2856,7 +2884,7 @@ const phone=(()=>{
  function reset(){
   if(channel){channel.postMessage({kind:'end'});channel.close();}
   txt('net33state','로그인 후 연결을 확인합니다.');
-  first35=true;follow35=null;jump35='';pagesCache=null;legacy32=[];shown32=30;$('filter32').value='all';space31=[];pending31=notice31=active31='';at31=0;unverified31=false;forms31.clear();serial31++;plans29.clear();projectsOnly=false;flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
+  recent351=null;first35=true;follow35=null;jump35='';pagesCache=null;legacy32=[];shown32=30;$('filter32').value='all';space31=[];pending31=notice31=active31='';at31=0;unverified31=false;forms31.clear();serial31++;plans29.clear();projectsOnly=false;flowPC=false;channel=session=inPC=outstanding=candidate=null;readAt=connected=0;generation++;tasks=[];posted.clear();
   reading=ready=sending=false;$('phAgree').checked=false;$('phTextNote').textContent='';box.hidden=true;autoMuse.checked=false;$('phText').value='';list.replaceChildren();writing=more=false;selected=find.value='';history();txt('phStatus','');
  }
  function start(){
