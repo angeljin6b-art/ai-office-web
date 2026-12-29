@@ -841,6 +841,24 @@ html.phFocused #desk #phone17,#desk #phone17{color-scheme:light;background:#fffe
 #desk #phone17 #phIndex small{margin:5px 0 0;font-weight:400}
 #desk #phone17 #phSetup{margin:10px 0}
 #desk #phone17 #phSetup p{font-size:13px}
+#desk #phone17 #trail35.here36,#desk #phone17 #phList article[data-ws]>h3{display:none}
+#desk #phone17 #phList article[data-ws]>.p29{padding:11px;margin:5px 0}
+#desk #phone17 #phList article[data-ws]>.p29>.phCancel:first-child{width:auto;background:transparent;color:#16654d;padding:0;font-size:13px;min-height:34px;margin:0 4px 0 0;border:none}
+#desk #phone17 #phList .matrix36 b{font-size:13px;margin:0;line-height:1.5}
+#desk #phone17 #phList .matrix36 small{font-size:12px;margin:0}
+#desk #phone17 #phList .route36{padding:9px}
+#desk #phone17 #phList .route36 strong{font-size:14px;line-height:1.5}
+#desk #phone17 #phList .route36 details{padding:6px 9px}
+#desk #phone17 #phList .route36 details[open] summary{font-size:14px}
+#desk #phone17 #phList .route36 details[open] summary:after{content:'  ↑'}
+#desk #phone17 #phList .pTrack{margin:8px 0}
+@media(max-width:600px){
+ #desk #phone17 #phList:has(article[data-ws]:not([hidden])){max-height:none;overflow:visible}
+ #desk #phone17 #phList article[data-ws]>.p29>b{font-size:16px}
+ #desk #phone17 #phNav{display:grid;grid-template-columns:.8fr 1.3fr 1.1fr 1fr;gap:1px}
+ #desk #phone17 #phNav button{min-width:0;padding:4px 0;font-size:12px}
+ #desk #phone17 #phNav{scroll-margin-top:116px}
+}
 #desk #phone17 #phLatest{background:#eef5f1}
 #desk #phone17 #phStatus{margin:5px 0}
 #desk #phone17 #phList .phSpeech{margin-bottom:16px}
@@ -893,7 +911,7 @@ span.officeMark.om-hark,#phone17 .officeMark.om-hark{background:#fff3d8;color:#9
 </div>
 <div class="localDesk16"><a href="http://127.0.0.1:48176/" target="_blank" rel="noopener noreferrer">내 PC 회의실 열기 ↗</a><span>프로젝트 기억 · 번호 없이 회의 시작<br>AI Office 1.6 이상을 설치한 Windows PC에서 이용하세요. 아래는 기존 번호 연결 방식입니다.</span></div>
 <details id="phone17" hidden>
- <summary>회의 · 프로젝트 <span id="phBadge">통합 3.6.0</span></summary>
+ <summary>회의 · 프로젝트 <span id="phBadge">통합 3.6.1</span></summary>
  <p class="room30">같은 계정이면 PC와 휴대폰에서 같은 기록을 봅니다. 새 작업을 실행할 때는 연결된 PC가 필요합니다.</p>
  <details id="net33"><summary>연결 점검</summary>
   <p id="net33state" role="status">최근 서버 응답을 확인하고 있습니다.</p>
@@ -2028,7 +2046,7 @@ const phone=(()=>{
    const res=await fetch(location.pathname,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
    if(!res.ok)return;
    const ver=(await res.text()).match(/id="phBadge">통합 ([0-9.]+)</)?.[1];
-   if(!ver||ver.localeCompare('3.6.0','en',{numeric:true})<=0)return;
+   if(!ver||ver.localeCompare('3.6.1','en',{numeric:true})<=0)return;
    const btn=$('update36');btn.hidden=false;
    btn.onclick=()=>{if(!pending31&&!sending&&window.confirm('작성 중인 내용이 사라질 수 있습니다. 새 버전을 여시겠어요?')){const u=new URL(location.href);u.searchParams.set('v',ver);location.replace(u.href)}};
   }catch{}
@@ -2111,7 +2129,7 @@ const phone=(()=>{
   b.onclick=()=>visit35(p,m);
  }
  function trail35(){
-  const el=$('trail35');el.replaceChildren();el.hidden=true;
+  const el=$('trail35');el.className='';el.replaceChildren();el.hidden=true;
   if(receive||writing)return;
   if(follow35){
    el.hidden=false;
@@ -2122,6 +2140,7 @@ const phone=(()=>{
   if(!hit)return;
   const {p,m}=hit;
   el.hidden=false;
+  el.className=selected===key35(p,m)&&!more?'here36':'';
   path35(el,p,m,(selected===key35(p,m)&&!more?'현재 후속 업무':'후속 업무 열기')+' · '+show31(m)[1]+' →');
  }
  async function issue31(b,p,m,action,value=''){
@@ -2173,7 +2192,7 @@ const phone=(()=>{
   const live=['pending','discussing','working'].includes(m.state);
   const next={pending:'첫 의견을 모으고 있습니다.',decided:'교차 토론을 시작하면 업무 배정안을 만듭니다.',discussing:'의견을 비교하고 업무를 나누는 중입니다.',needsDirector:m.actions.includes('director36')?'Gemini의 연출·배정안이 없습니다. 보완 전에는 제작을 시작할 수 없습니다.':'담당자 응답이 빠져 제작을 보류했습니다.',planned:'아래 배정안을 확인해 주세요. 승인 전에는 제작하지 않습니다.',working:'담당자 원고를 모아 GPT가 통합합니다.',review:'통합본을 읽고 완료 여부를 결정하세요.',complete:'완성본을 저장하거나 다음 업무를 연결할 수 있습니다.',unknown:'최종 응답을 확인하지 못했습니다. 중복 요청을 막기 위해 자동 재전송하지 않습니다.',blocked:'실행이 멈췄습니다. 아래에서 남은 작업을 확인하세요.'};
   const box=block(area,'div','','route36');
-  if(t.request&&t.request!==m.title){
+  if(t.request&&t.request!==m.title&&!t.director){
    const d=block(box,'details','');block(d,'summary','내 요청 전체 보기');block(d,'p',t.request,'phReply');
   }
   if(t.director)block(box,'strong','연출·배정  Gemini Neon'+(t.reused?'  ·  Claude 기존 의견 유지':''));
@@ -2189,6 +2208,7 @@ const phone=(()=>{
    cell(m.assignments[k],t.held&&!m.assignments[k],false);
    cell(t.made.includes(k),gap['제작']?.[k],m.state==='working'&&k===t.current);
   }
+  if(t.request&&t.director){const d=block(box,'details','');block(d,'summary','내 요청 전체 보기');block(d,'p',t.request,'phReply')}
   if(t.held)block(box,'small','현재 배정은 임시안입니다.');
   if(t.director&&m.reviews.gemini&&m.state==='planned'){
    const lead=block(box,'details','');block(lead,'summary','Gemini 연출안과 업무 분배');block(lead,'p',m.reviews.gemini,'phReply');
@@ -2201,12 +2221,12 @@ const phone=(()=>{
   block(a,'h3',state);const area=block(a,'section','','p29');
   const home=block(area,'button','← 모든 프로젝트','phCancel');home.type='button';
   home.onclick=()=>{active31='';projectTab.onclick()};
-  block(area,'small',p.name+'  /  '+(m?new Date(m.created).toLocaleDateString('ko-KR'):''));
+  block(area,'small',(m?.fromTag34?'후속 업무 · ':'')+p.name+'  /  '+(m?new Date(m.created).toLocaleDateString('ko-KR'):''));
   block(area,'b',m?.title||p.name);
   if(!m){form31(area,p,null,'new');return a}
   if(m.fromTag34)a.dataset.follow='1';
   const prev=from35(p,m),children=p.items.filter(t=>from35(p,t)?.id===m.id);
-  if(prev)path35(area,p,prev,'← 이전 완성본 보기');
+
   if(children.length){
    path35(area,p,children[0],'후속 업무 · '+show31(children[0])[1]+' →');
    if(children.length>1){
@@ -2221,6 +2241,7 @@ const phone=(()=>{
   ['기획','배정','승인','제작','검수'].forEach((k,i)=>block(track,'span',(i<n?'✓ ':'')+k,i<n?'met':i===n&&n?'doing':''));
   block(area,'strong',(n?n+' / 5 완료 · ':'')+state,'status30');
   if(m.path36)journey36(area,m);
+  if(prev)path35(area,p,prev,'← 이전 완성본 보기');
   const guide={pending:'PC에서 안건을 접수했습니다. 모델 의견을 모으는 중입니다.',planned:'담당 업무를 확인한 뒤 승인하거나 수정 의견을 남기세요.',review:'통합본을 읽고 작업을 완료하거나 수정 의견을 남기세요.',complete:'완성본을 확인하거나 다음 업무를 시작할 수 있습니다.',working:'모델별 제출물을 모은 뒤 GPT가 통합본을 만듭니다.',discussing:'교차 의견을 모아 업무를 배정하고 있습니다.',unknown:'응답이 확인되지 않았습니다. 중복 전송을 막기 위해 재실행을 잠갔습니다.'};
   report351(area,p,m);
   const hold=active351()&&(m.actions.some(x=>x!=='finish')||m.follow34);
@@ -2695,7 +2716,7 @@ const phone=(()=>{
    for(const m of self.length?self:[null]){
     const id='ws-'+project.id+(m?.id||''),old=cards.get(id);
     const links=m?project.items.filter(t=>t.fromId35===m.id||m.fromId35===t.id||t.fromTag34&&t.fromTag34===m.tag||m.fromTag34&&m.fromTag34===t.tag).map(t=>[t.id,t.title,t.state]):[];
-    const sig=JSON.stringify([project.name,m,pending31,notice31,unverified31,links,active351(),recent351?.at,recent351?.age>3600]);
+    const sig=JSON.stringify([project.name,m,pending31,notice31,unverified31,links,active351(),recent351?.at,recent351?.age>180]);
     const a=old&&versions.get(old)===sig?old:workspaceCard31(project,m);
     versions.set(a,sig);wsCards.push(a);
     a.dataset.group=project.name;a.dataset.time=String(Date.parse(m?.created||'')/1000||0);
@@ -2758,7 +2779,7 @@ const phone=(()=>{
    history();list.scrollTop=0;list.focus();$('phNav').scrollIntoView?.({block:'nearest'});
   }else if(changed||!(more&&projectsOnly&&space31.length))history();
   if(changed&&nearEnd&&!more&&!list.hidden){if(out.find(e=>e.dataset.rid===selected)?.dataset.project)list.scrollTop=0;else jump()}
-  txt('phBadge',receive?'PC 수신용':'통합 3.6.0');
+  txt('phBadge',receive?'PC 수신용':'통합 3.6.1');
   preview();
  }
  function pump(){
